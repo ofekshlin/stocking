@@ -6,6 +6,8 @@ import { useActionState, useEffect, useState } from "react";
 import { FileUp, Link as LinkIcon, Receipt } from "lucide-react";
 import { linkReceiptAction, uploadReceiptAction, type ReceiptActionResult } from "@/app/receipt-actions";
 import { useDemoStore } from "@/components/demo-store";
+import { FileField } from "@/components/ui/file-field";
+import { formatIsraeliInput } from "@/lib/dates";
 
 export interface ReceiptSummary {
   id: string;
@@ -64,10 +66,7 @@ export function ReceiptsHome({ receipts, initialTab }: { receipts: ReceiptSummar
       {tab === "upload" ? (
         <form action={uploadAction} className="card col" style={{ gap: 12 }}>
           <div className="card-title"><span>סריקת חשבונית מצילום או מקובץ</span><Receipt size={16} strokeWidth={1.85} aria-hidden /></div>
-          <label className="field">
-            קובץ קבלה (PDF, JPG, PNG או טקסט)
-            <input className="input" type="file" name="file" accept="application/pdf,image/jpeg,image/png,image/webp,text/plain,text/html" capture={undefined} />
-          </label>
+          <FileField name="file" label="קובץ קבלה (PDF, JPG, PNG או טקסט)" accept="application/pdf,image/jpeg,image/png,image/webp,text/plain,text/html" />
           <label className="field">
             או הדביקו את טקסט הקבלה
             <textarea className="input" name="text" rows={5} placeholder={"לדוגמה:\n7290000066318 חלב תנובה 3% 6.90\nלחם אחיד 11.80"} />
@@ -102,7 +101,7 @@ export function ReceiptsHome({ receipts, initialTab }: { receipts: ReceiptSummar
             <div className="kpi-icon" style={{ background: "var(--accent-soft)", color: "var(--accent-ink)" }}><Receipt size={17} strokeWidth={1.85} aria-hidden /></div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="fs13 fw6">{r.storeName || "קבלה"} · {r.itemCount} פריטים</div>
-              <div className="fs11 muted">{SOURCE_LABEL[r.source] ?? r.source}{r.purchasedOn ? " · " + r.purchasedOn : ""} · {r.createdAt}</div>
+              <div className="fs11 muted">{SOURCE_LABEL[r.source] ?? r.source}{r.purchasedOn ? " · " + formatIsraeliInput(r.purchasedOn) : ""} · {r.createdAt}</div>
             </div>
             <span className={"chip " + (r.status === "confirmed" ? "ok" : "warn")}>{r.status === "confirmed" ? "אושרה" : "ממתינה לאישור"}</span>
           </Link>

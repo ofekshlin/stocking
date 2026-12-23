@@ -354,10 +354,46 @@ export async function customValuesFor(householdId: string, entity: CustomEntity,
   return fields.map((f) => ({ id: f.id, name: f.name, fieldType: f.fieldType, value: values.find((v) => v.fieldId === f.id)?.value ?? "" }));
 }
 
+/** Custom field values for many items of one entity type: entityId -> fieldId -> value. */
+export async function customValuesMap(householdId: string, entity: CustomEntity, entityIds: string[]) {
+  const out = new Map<string, Record<string, string>>();
+  const fields = (await listCustomFields(householdId)).filter((f) => f.entity === entity);
+  if (!fields.length || !entityIds.length) return out;
+  const values = await getDb()
+    .select()
+    .from(customFieldValues)
+    .where(and(inArray(customFieldValues.fieldId, fields.map((f) => f.id)), inArray(customFieldValues.entityId, entityIds)));
+  for (const v of values) {
+    const rec = out.get(v.entityId) ?? {};
+    rec[v.fieldId] = v.value ?? "";
+    out.set(v.entityId, rec);
+  }
+  return out;
+}
+
+async function entityBelongsToHousehold(householdId: string, entity: CustomEntity, entityId: string) {
+  const db = getDb();
+  const table = entity === "product" ? products : entity === "equipment" ? equipment : entity === "chore" ? chores : tasks;
+  const [row] = await db.select({ id: table.id }).from(table).where(and(eq(table.id, entityId), eq(table.householdId, householdId))).limit(1);
+  return Boolean(row);
+}
+
 export async function setCustomValue(householdId: string, fieldId: string, entityId: string, value: string) {
   const [f] = await getDb().select().from(customFields).where(and(eq(customFields.id, fieldId), eq(customFields.householdId, householdId))).limit(1);
   if (!f) throw new HomeError("השדה לא נמצא");
-  const v = clean(value, 500);
+  if (!(await entityBelongsToHousehold(householdId, f.entity, entityId))) throw new HomeError("הפריט לא נמצא");
+  let v = clean(value, 500);
+  if (v && f.fieldType === "number") {
+    const n = Number(v.replace(",", "."));
+    if (!Number.isFinite(n)) throw new HomeError("הערך של ״" + f.name + "״ חייב להיות מספר");
+    v = String(n);
+  }
+  if (v && f.fieldType === "date") {
+    const d = parseDateInput(v);
+    if (!d) throw new HomeError("התאריך של ״" + f.name + "״ לא תקין (יום/חודש/שנה)");
+    v = dayKey(d);
+  }
+  if (f.fieldType === "checkbox") v = v === "1" || v === "true" || v === "on" ? "1" : "0";
   await getDb().insert(customFieldValues).values({ fieldId, entityId, value: v }).onConflictDoUpdate({ target: [customFieldValues.fieldId, customFieldValues.entityId], set: { value: v } });
 }
 

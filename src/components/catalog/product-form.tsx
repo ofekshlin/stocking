@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { ImagePlus, Search } from "lucide-react";
 import { saveProductAction, type StockActionResult } from "@/app/stock-actions";
+import { DateField } from "@/components/ui/date-field";
 
 export interface Option {
   id: string;
@@ -197,7 +198,7 @@ export function ProductForm({
         {!values.id ? (
           <div className="form-grid">
             <label className="field">כמות התחלתית במלאי (אופציונלי)<input name="initialQuantity" type="number" step="any" min="0" /></label>
-            <label className="field">תפוגה של הכמות ההתחלתית<input name="initialBestBefore" type="date" /></label>
+            <label className="field">תפוגה של הכמות ההתחלתית<DateField name="initialBestBefore" /></label>
           </div>
         ) : null}
         <label className="field">הערות<textarea name="notes" defaultValue={values.notes} rows={3} /></label>

@@ -569,3 +569,46 @@ export const customListItems = sqliteTable(
   },
   (t) => [index("custom_list_items_list_idx").on(t.listId)],
 );
+
+// ---------- Milestone 10: notifications, push and reminders (SHL-134, SHL-135) ----------
+
+/** Per-user dismissal / snooze of computed alerts in the notification center. */
+export const alertStates = sqliteTable(
+  "alert_states",
+  {
+    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    /** Stable alert key, e.g. "expiry:<batchId>:<date>" or "low:<productId>". */
+    alertKey: text("alert_key").notNull(),
+    status: text("status", { enum: ["dismissed", "snoozed"] }).notNull(),
+    snoozedUntil: integer("snoozed_until", { mode: "timestamp_ms" }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.householdId, t.userId, t.alertKey] })],
+);
+
+/** Per-user notification preferences (SHL-135). */
+export const notificationSettings = sqliteTable("notification_settings", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  pushEnabled: integer("push_enabled", { mode: "boolean" }).default(false).notNull(),
+  expiryAlerts: integer("expiry_alerts", { mode: "boolean" }).default(true).notNull(),
+  lowStockAlerts: integer("low_stock_alerts", { mode: "boolean" }).default(true).notNull(),
+  householdAlerts: integer("household_alerts", { mode: "boolean" }).default(true).notNull(),
+  weeklyShopping: integer("weekly_shopping", { mode: "boolean" }).default(true).notNull(),
+  /** 0 = Sunday ... 6 = Saturday. */
+  weeklyShoppingDay: integer("weekly_shopping_day").default(4).notNull(),
+  monthlyStock: integer("monthly_stock", { mode: "boolean" }).default(true).notNull(),
+  updatedAt: updatedAt(),
+});
+
+/** Last time reminders were checked/sent for a user (avoids duplicate pushes). */
+export const reminderLog = sqliteTable(
+  "reminder_log",
+  {
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    dayKey: text("day_key").notNull(),
+    sentAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.kind, t.dayKey] })],
+);

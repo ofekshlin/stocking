@@ -8,6 +8,8 @@ import { getViewer } from "@/lib/viewer";
 import { getPriceSummaries, getProduct, listLocations, listProductPrices, listStores, listUnits } from "@/lib/catalog";
 import { getInventory, listBatches, listMovements } from "@/lib/stock";
 import { toLiveBatch, toLiveItem, toLiveMovement } from "@/lib/inventory-view";
+import { customValuesFor } from "@/lib/home-management";
+import { CustomFieldsEditor } from "@/components/custom-fields-editor";
 
 export const metadata: Metadata = { title: "פרטי מוצר" };
 
@@ -25,7 +27,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
   const hid = viewer.household.id;
   const details = await getProduct(hid, id);
   if (!details) notFound();
-  const [inventory, batches, movements, locations, units, stores, prices, summaries] = await Promise.all([
+  const [inventory, batches, movements, locations, units, stores, prices, summaries, customFields] = await Promise.all([
     getInventory(hid),
     listBatches(hid, id),
     listMovements(hid, { productId: id, limit: 50 }),
@@ -34,6 +36,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
     listStores(hid),
     listProductPrices(hid, id),
     getPriceSummaries(hid, [id]),
+    customValuesFor(hid, "product", id),
   ]);
   const item = inventory.find((i) => i.id === id);
   if (!item) notFound();
@@ -78,6 +81,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
         priceSummary={{ lastPrice: summary?.lastPrice ?? null, lastStoreName: summary?.lastStoreName ?? null, averagePrice: summary?.averagePrice ?? null }}
         siblings={siblings}
       />
+      {customFields.length ? (
+        <div style={{ marginTop: 12 }}>
+          <CustomFieldsEditor entityId={id} fields={customFields} />
+        </div>
+      ) : null}
     </AppShell>
   );
 }

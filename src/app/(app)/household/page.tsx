@@ -5,7 +5,7 @@ import { LiveHouseholdScreen } from "@/components/household/live-household-scree
 import { getViewer } from "@/lib/viewer";
 import { listLocations } from "@/lib/catalog";
 import { dayKey } from "@/lib/dates";
-import { calendarItems, hebrewDate, listBatteries, listChores, listCustomFields, listCustomLists, listEquipment, listMemberOptions, listTasks } from "@/lib/home-management";
+import { calendarItems, customValuesMap, hebrewDate, listBatteries, listChores, listCustomFields, listCustomLists, listEquipment, listMemberOptions, listTasks } from "@/lib/home-management";
 
 export const metadata: Metadata = { title: "משק הבית" };
 
@@ -33,6 +33,11 @@ export default async function HouseholdPage({ searchParams }: { searchParams: Pr
     listCustomLists(hid),
     listCustomFields(hid),
   ]);
+  const [choreValues, equipValues, taskValues] = await Promise.all([
+    customValuesMap(hid, "chore", chores.map((c) => c.id)),
+    customValuesMap(hid, "equipment", equipment.map((e) => e.id)),
+    customValuesMap(hid, "task", tasks.map((t) => t.id)),
+  ]);
   return (
     <AppShell title="ניהול משק הבית" subtitle={viewer.household.name + " · מטלות חוזרות, משימות, ציוד ומכשירים, סוללות ולוח שנה ביתי"} searchPlaceholder="חיפוש מטלה, מכשיר או סוללה...">
       <LiveHouseholdScreen
@@ -45,6 +50,7 @@ export default async function HouseholdPage({ searchParams }: { searchParams: Pr
         calendar={calendar.map((c) => ({ ...c, hebrew: hebrewDate(c.day) }))}
         lists={lists.map((l) => ({ id: l.id, name: l.name, description: l.description, items: l.items }))}
         fields={fields.map((f) => ({ id: f.id, entity: f.entity, name: f.name, fieldType: f.fieldType }))}
+        customValues={{ chores: Object.fromEntries(choreValues), equipment: Object.fromEntries(equipValues), tasks: Object.fromEntries(taskValues) }}
         month={month}
         today={today}
       />

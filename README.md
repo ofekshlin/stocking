@@ -68,3 +68,15 @@ Run `pnpm db:migrate` after pulling schema changes.
 - **Recipes and weekly menu** (`/recipes`, SHL-121..127): recipe book, stock match percentage, "what to cook today", import from a link (schema.org) or pasted text, kitchen mode with wake lock and read-aloud, weekly menu with one-click shopping fill, kosher / vegetarian / allergen preferences. Shopping auto-fill also adds ingredients missing for the week's planned recipes (SHL-117).
 - **Household management** (`/household`, SHL-128..133): recurring chores, tasks, equipment, batteries, calendar with Hebrew dates, custom lists and custom fields.
 - **Sync** (SHL-93): signed-in clients poll `/api/sync` every 5 seconds and refresh when household data changed.
+
+### Notifications, reports and data (milestone 10)
+
+- **Notification center** (`/notifications`, SHL-134): expired and expiring batches, low stock, due chores, tasks and batteries. Quick actions: "זרקתי" (discards the batch and records it in the waste report), "עדיין טוב" (snoozes for 7 days), "הסתרה" (dismiss), add to the shopping list, mark chore/task/battery done. Hidden alerts can be shown and restored. Dismissal is per user.
+- **Web Push and reminders** (SHL-135): per-user preferences and device subscriptions. Needs `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`; without them push is disabled and the rest works. `GET /api/push/dispatch` sends the daily alert summary, the weekly shopping reminder and the monthly stock refresh; call it once a day from a scheduler with `Authorization: Bearer <CRON_SECRET>` (disabled while `CRON_SECRET` is unset). On iPhone/iPad, push works only when the app is installed on the Home Screen.
+- **Reports** (`/reports`, SHL-136, SHL-137): savings vs. waste, discarded items, family leaderboard, spending by month / store / category, current stock value and consumption patterns, for this month, 3 months, this year or all time.
+- **Import from Notion** (`/data`, SHL-138): upload a Notion export (ZIP, CSV, Markdown or HTML). Each detected list can go to a shopping list, stock, equipment or a custom list, after a preview.
+- **Backup and export** (`/data`, SHL-139): full household backup as JSON, plus CSV exports of inventory, shopping lists and the movement log.
+
+### Input polish
+
+Date fields show and accept the Israeli dd/mm/yyyy format regardless of browser locale, with a calendar picker button. File inputs use a styled Hebrew button that shows the chosen file name. Custom field values (SHL-133) can be entered on product pages and next to equipment, chores and tasks.

@@ -21,6 +21,7 @@ import type { LiveBatch, LiveItem, LiveMovement, LocationOption } from "@/lib/in
 import { useStockAction } from "./use-stock-action";
 import { Sheet } from "./sheet";
 import { ProductThumb, itemChips } from "./live-inventory-screen";
+import { DateField } from "@/components/ui/date-field";
 
 export interface ProductDetails {
   id: string;
@@ -349,7 +350,7 @@ export function LiveProductScreen(props: {
                   {locations.map((l) => <option key={l.id} value={l.id}>{l.emoji} {l.name}</option>)}
                 </select>
               </label>
-              <label className="field">{product.expiryKind === "expires" ? "תאריך תפוגה" : "עדיף לפני"}<input name="bestBefore" type="date" /></label>
+              <label className="field">{product.expiryKind === "expires" ? "תאריך תפוגה" : "עדיף לפני"}<DateField name="bestBefore" /></label>
               <label className="field">חנות
                 <select name="storeId" defaultValue="">
                   <option value="">חנות ברירת המחדל</option>
@@ -447,7 +448,7 @@ export function LiveProductScreen(props: {
             action={(fd) => run(updateBatchAction, { batchId: dialog.batch.id, bestBefore: String(fd.get("bestBefore") ?? ""), quantity: String(fd.get("quantity") ?? "") }, (r) => r.ok && close())}
           >
             <label className="field">{dialog.batch.expiryKind === "expires" ? "תאריך תפוגה" : "עדיף לפני"}
-              <input name="bestBefore" type="date" defaultValue={toDateInput(dialog.batch.bestBefore ? new Date(dialog.batch.bestBefore) : null)} />
+              <DateField name="bestBefore" defaultValue={toDateInput(dialog.batch.bestBefore ? new Date(dialog.batch.bestBefore) : null)} />
             </label>
             <label className="field">כמות<input name="quantity" type="number" inputMode="decimal" step="any" min="0" defaultValue={dialog.batch.quantity} /></label>
             <button type="submit" className="btn btn-primary" disabled={pending}>שמירה</button>

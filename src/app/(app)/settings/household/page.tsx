@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { auth } from "@/lib/auth";
 import { getActiveHousehold, listMembers, listUserHouseholds } from "@/lib/households";
@@ -96,6 +97,7 @@ export default async function HouseholdSettingsPage() {
             <div className="row-center" style={{ gap: 8, flexWrap: "wrap" }}>
               <SignOutButton />
               <a href="/api/account/export" className="btn btn-secondary btn-sm">ייצוא הנתונים שלי</a>
+              <Link href="/data" className="btn btn-secondary btn-sm">ייבוא, גיבוי וייצוא של הבית</Link>
               <DeleteAccountButton />
             </div>
           </div>

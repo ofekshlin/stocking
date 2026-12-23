@@ -28,7 +28,11 @@ export async function GET() {
       (select count(*) || ':' || coalesce(group_concat(id || date || meal || coalesce(recipe_id, '') || coalesce(title, '')), '') from meal_plan_entries where household_id = ${h}) as plan,
       (select count(*) || ':' || coalesce(group_concat(id || coalesce(last_done_at, '') || coalesce(next_due_at, '') || title), '') from chores where household_id = ${h}) as chores,
       (select count(*) || ':' || coalesce(group_concat(id || coalesce(done_at, '') || title), '') from tasks where household_id = ${h}) as tasks,
-      (select count(*) from household_members where household_id = ${h}) as members
+      (select count(*) from household_members where household_id = ${h}) as members,
+      (select count(*) || ':' || coalesce(group_concat(field_id || entity_id || coalesce(value, '')), '') from custom_field_values
+         where field_id in (select id from custom_fields where household_id = ${h})) as custom_values,
+      (select count(*) from equipment where household_id = ${h}) as equipment,
+      (select count(*) from custom_list_items where list_id in (select id from custom_lists where household_id = ${h})) as custom_items
   `);
   const row = result.rows[0] ?? {};
   const text = Object.values(row).join("|") + "|" + h;

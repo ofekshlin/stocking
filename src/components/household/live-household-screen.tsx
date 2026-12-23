@@ -6,6 +6,8 @@ import { Battery, Calendar, Check, Plus, RefreshCw, Trash2, Wrench } from "lucid
 import { useSearch } from "@/components/app-shell";
 import { useDemoStore } from "@/components/demo-store";
 import * as A from "@/app/home-actions";
+import { CustomFieldsEditor } from "@/components/custom-fields-editor";
+import { DateField } from "@/components/ui/date-field";
 
 type Result = Promise<A.HomeActionResult>;
 export interface Member { userId: string; name: string }
@@ -46,9 +48,12 @@ export function LiveHouseholdScreen(props: {
   calendar: CalItem[];
   lists: CustomList[];
   fields: CustomField[];
+  customValues?: { chores: Record<string, Record<string, string>>; equipment: Record<string, Record<string, string>>; tasks: Record<string, Record<string, string>> };
   month: string; // YYYY-MM
   today: string;
 }) {
+  const fieldsOf = (entity: string, id: string, group: "chores" | "equipment" | "tasks") =>
+    props.fields.filter((f) => f.entity === entity).map((f) => ({ id: f.id, name: f.name, fieldType: f.fieldType, value: props.customValues?.[group]?.[id]?.[f.id] ?? "" }));
   const [tab, setTab] = useState(0);
   const { query } = useSearch();
   const { showToast } = useDemoStore();
@@ -96,7 +101,8 @@ export function LiveHouseholdScreen(props: {
     <div className="card col" style={{ gap: 8 }}>
       <div className="card-title"><span>מטלות חוזרות</span><span className="chip warn">{props.chores.filter((c) => c.overdue || c.dueToday).length} להיום או באיחור</span></div>
       {props.chores.filter((c) => m(c.title)).map((c) => (
-        <div key={c.id} className="list-row" style={{ padding: "9px 11px" }}>
+        <div key={c.id} className="col" style={{ gap: 4 }}>
+        <div className="list-row" style={{ padding: "9px 11px" }}>
           <button type="button" className="icon-btn" aria-label={"סימון בוצע: " + c.title} disabled={pending} onClick={() => act(A.completeChoreAction, { id: c.id })}><Check size={15} strokeWidth={2} aria-hidden /></button>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="fs13 fw6">{c.title}</div>
@@ -107,19 +113,27 @@ export function LiveHouseholdScreen(props: {
           {c.nextDue ? <span className={"chip " + (c.overdue ? "danger" : c.dueToday ? "warn" : "neutral")}>{c.overdue ? "באיחור · " : c.dueToday ? "היום · " : "הבא: "}{fmt(c.nextDue)}</span> : null}
           <button type="button" className="icon-btn" aria-label={"מחיקת " + c.title} onClick={() => act(A.deleteChoreAction, { id: c.id }, "למחוק את המטלה?")}><Trash2 size={14} strokeWidth={1.85} aria-hidden /></button>
         </div>
+        {fieldsOf("chore", c.id, "chores").length ? (
+          <details className="custom-fields-details">
+            <summary className="fs11">שדות מותאמים</summary>
+            <CustomFieldsEditor entityId={c.id} fields={fieldsOf("chore", c.id, "chores")} compact title="שדות מותאמים של המטלה" />
+          </details>
+        ) : null}
+        </div>
       ))}
       {!props.chores.length ? <div className="fs12 muted">אין עדיין מטלות חוזרות.</div> : null}
       <form className="row-center" style={{ gap: 6, flexWrap: "wrap" }} onSubmit={submit(A.saveChoreAction)}>
         <input className="input" name="title" placeholder="מטלה חדשה, למשל החלפת פילטר מים" aria-label="שם המטלה" style={{ flex: "2 1 160px", minWidth: 0 }} required />
         <input className="input" name="intervalDays" type="number" min="1" placeholder="כל כמה ימים" aria-label="תדירות בימים" style={{ width: 110 }} />
-        <input className="input" name="nextDue" type="date" aria-label="ביצוע הבא" style={{ width: 140 }} />
+        <DateField name="nextDue" aria-label="ביצוע הבא" style={{ width: 160 }} />
         {memberSelect()}
         <button type="submit" className="btn btn-primary btn-sm" disabled={pending}><Plus size={14} strokeWidth={1.85} aria-hidden /> הוספה</button>
       </form>
 
       <div className="card-title" style={{ marginTop: 8 }}><span>משימות</span></div>
       {props.tasks.filter((t) => m(t.title) || m(t.category)).map((t) => (
-        <div key={t.id} className="list-row" style={{ padding: "9px 11px", opacity: t.done ? 0.6 : 1 }}>
+        <div key={t.id} className="col" style={{ gap: 4 }}>
+        <div className="list-row" style={{ padding: "9px 11px", opacity: t.done ? 0.6 : 1 }}>
           <input type="checkbox" checked={t.done} aria-label={"סימון " + t.title} disabled={pending} onChange={(e) => act(A.toggleTaskAction, { id: t.id, done: e.target.checked ? "1" : "0" })} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="fs13 fw6" style={{ textDecoration: t.done ? "line-through" : undefined }}>{t.title}</div>
@@ -127,12 +141,19 @@ export function LiveHouseholdScreen(props: {
           </div>
           <button type="button" className="icon-btn" aria-label={"מחיקת " + t.title} onClick={() => act(A.deleteTaskAction, { id: t.id })}><Trash2 size={14} strokeWidth={1.85} aria-hidden /></button>
         </div>
+        {fieldsOf("task", t.id, "tasks").length ? (
+          <details className="custom-fields-details">
+            <summary className="fs11">שדות מותאמים</summary>
+            <CustomFieldsEditor entityId={t.id} fields={fieldsOf("task", t.id, "tasks")} compact title="שדות מותאמים של המשימה" />
+          </details>
+        ) : null}
+        </div>
       ))}
       {!props.tasks.length ? <div className="fs12 muted">אין משימות פתוחות.</div> : null}
       <form className="row-center" style={{ gap: 6, flexWrap: "wrap" }} onSubmit={submit(A.saveTaskAction)}>
         <input className="input" name="title" placeholder="משימה חדשה" aria-label="שם המשימה" style={{ flex: "2 1 150px", minWidth: 0 }} required />
         <input className="input" name="category" placeholder="קטגוריה" aria-label="קטגוריה" style={{ width: 110 }} />
-        <input className="input" name="due" type="date" aria-label="תאריך יעד" style={{ width: 140 }} />
+        <DateField name="due" aria-label="תאריך יעד" style={{ width: 160 }} />
         {memberSelect()}
         <button type="submit" className="btn btn-primary btn-sm" disabled={pending}><Plus size={14} strokeWidth={1.85} aria-hidden /> הוספה</button>
       </form>
@@ -155,6 +176,7 @@ export function LiveHouseholdScreen(props: {
             {e.instructions ? <div><strong>הוראות שימוש:</strong> {e.instructions}</div> : null}
             {e.manualUrl ? <a href={e.manualUrl} target="_blank" rel="noreferrer" dir="ltr">{e.manualUrl}</a> : null}
             {e.notes ? <div><strong>הערות:</strong> {e.notes}</div> : null}
+            {fieldsOf("equipment", e.id, "equipment").length ? <CustomFieldsEditor entityId={e.id} fields={fieldsOf("equipment", e.id, "equipment")} compact title="שדות מותאמים של הציוד" /> : null}
             <button type="button" className="btn btn-danger-soft btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => act(A.deleteEquipmentAction, { id: e.id }, "למחוק את הפריט?")}>מחיקה</button>
           </div>
         </details>
@@ -168,7 +190,7 @@ export function LiveHouseholdScreen(props: {
             <option value="">מיקום</option>
             {props.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
-          <input className="input" name="warrantyUntil" type="date" aria-label="אחריות עד" style={{ width: 140 }} />
+          <DateField name="warrantyUntil" aria-label="אחריות עד" style={{ width: 160 }} />
         </div>
         <input className="input" name="instructions" placeholder="הוראות שימוש" aria-label="הוראות שימוש" />
         <div className="row-center" style={{ gap: 6, flexWrap: "wrap" }}>
@@ -196,7 +218,7 @@ export function LiveHouseholdScreen(props: {
         <input className="input" name="deviceName" placeholder="מכשיר, למשל שלט מזגן" aria-label="שם המכשיר" style={{ flex: "2 1 150px", minWidth: 0 }} required />
         <input className="input" name="batteryType" placeholder="סוג, AA" aria-label="סוג סוללה" style={{ width: 90 }} />
         <input className="input" name="quantity" type="number" min="1" placeholder="כמות" aria-label="כמות" style={{ width: 76 }} />
-        <input className="input" name="lastCharged" type="date" aria-label="נטענה לאחרונה" style={{ width: 140 }} />
+        <DateField name="lastCharged" aria-label="נטענה לאחרונה" style={{ width: 160 }} />
         <input className="input" name="expectedLifeDays" type="number" min="1" placeholder="כל כמה ימים" aria-label="משך חיים בימים" style={{ width: 110 }} />
         <button type="submit" className="btn btn-primary btn-sm" disabled={pending}><Plus size={14} strokeWidth={1.85} aria-hidden /> הוספה</button>
       </form>
@@ -248,7 +270,7 @@ export function LiveHouseholdScreen(props: {
       </div>
       <form className="row-center" style={{ gap: 6, flexWrap: "wrap" }} onSubmit={submit(A.saveEventAction)}>
         <input className="input" name="title" placeholder="אירוע חדש" aria-label="כותרת האירוע" style={{ flex: "2 1 150px", minWidth: 0 }} required />
-        <input className="input" name="date" type="date" aria-label="תאריך" style={{ width: 140 }} required />
+        <DateField name="date" aria-label="תאריך" style={{ width: 160 }} required />
         <button type="submit" className="btn btn-primary btn-sm" disabled={pending}><Plus size={14} strokeWidth={1.85} aria-hidden /> הוספה</button>
       </form>
       <div className="col" style={{ gap: 4 }}>
@@ -298,7 +320,7 @@ export function LiveHouseholdScreen(props: {
             <button type="button" className="icon-btn" aria-label={"מחיקת " + f.name} onClick={() => act(A.deleteCustomFieldAction, { id: f.id }, "למחוק את השדה?")}><Trash2 size={13} strokeWidth={1.85} aria-hidden /></button>
           </div>
         ))}
-        {!props.fields.length ? <div className="fs12 muted">אין שדות מותאמים. שדות של ציוד, מטלות ומשימות נערכים כאן למטה; שדות של מוצרים נערכים בדף המוצר.</div> : null}
+        {!props.fields.length ? <div className="fs12 muted">אין שדות מותאמים. שדות של ציוד, מטלות ומשימות נערכים ליד כל פריט בלשוניות שלו; שדות של מוצרים נערכים בדף המוצר.</div> : null}
         <form className="row-center" style={{ gap: 6, flexWrap: "wrap" }} onSubmit={submit(A.createCustomFieldAction)}>
           <input className="input" name="name" placeholder="שם השדה" aria-label="שם השדה" style={{ flex: "2 1 120px", minWidth: 0 }} required />
           <select className="input" name="entity" aria-label="סוג פריט" defaultValue="equipment">{Object.entries(ENTITY_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>

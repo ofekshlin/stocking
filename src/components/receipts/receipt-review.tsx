@@ -14,6 +14,7 @@ import {
   type ReceiptActionResult,
 } from "@/app/receipt-actions";
 import { useDemoStore } from "@/components/demo-store";
+import { DateField } from "@/components/ui/date-field";
 
 export interface ReviewItem {
   id: string;
@@ -119,7 +120,7 @@ export function ReceiptReview({
         </div>
         <div className="row-center" style={{ gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
           <label className="field" style={{ flex: "1 1 160px" }}>חנות<input className="input" name="storeName" defaultValue={receipt.storeName ?? ""} disabled={!editable} /></label>
-          <label className="field" style={{ flex: "1 1 140px" }}>תאריך קנייה<input className="input" type="date" name="purchasedOn" defaultValue={receipt.purchasedOn ?? ""} disabled={!editable} /></label>
+          <label className="field" style={{ flex: "1 1 140px" }}>תאריך קנייה<DateField name="purchasedOn" defaultValue={receipt.purchasedOn ?? ""} disabled={!editable} /></label>
           {receipt.total !== null ? <div className="fs12 sec">סה״כ בקבלה: ₪{receipt.total}</div> : null}
           {editable ? <button type="submit" className="btn btn-secondary btn-sm" disabled={pending}>שמירה</button> : null}
         </div>
@@ -206,14 +207,12 @@ export function ReceiptReview({
                   <option value="">מיקום ברירת מחדל</option>
                   {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
                 </select>
-                <input
-                  className="input"
-                  type="date"
+                <DateField
                   defaultValue={item.bestBefore ?? ""}
                   disabled={!editable}
                   aria-label="תוקף"
-                  style={{ flex: "0 1 140px" }}
-                  onBlur={(e) => (e.target.value || null) !== item.bestBefore && update(item.id, { bestBefore: e.target.value })}
+                  style={{ flex: "0 1 160px" }}
+                  onCommit={(v) => (v || null) !== item.bestBefore && update(item.id, { bestBefore: v })}
                 />
                 {item.barcode ? <span className="fs11 muted" dir="ltr">{item.barcode}</span> : null}
                 {item.productId ? <span className="chip ok">הותאם למוצר קיים</span> : <span className="chip info">ייווצר מוצר חדש</span>}
