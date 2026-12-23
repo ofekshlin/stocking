@@ -225,3 +225,32 @@ a { color: inherit; text-decoration: none; }
 /* Keep sections at natural height inside the scrolling column */
 .content > * { flex-shrink: 0; }
 
+
+/* Catalog & stock management (milestones 4-5) */
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 768px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.field select, .field textarea, textarea.input {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; color: var(--text); width: 100%;
+}
+.field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); }
+select.input { appearance: auto; }
+.field input[type="checkbox"], label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+.emoji-choice { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 19px; display: inline-flex; align-items: center; justify-content: center; }
+.emoji-choice.active { border-color: var(--primary); background: var(--primary-soft); }
+.inline-form { display: inline-flex; }
+.manage-item > summary { cursor: pointer; list-style: none; }
+.manage-item > summary::-webkit-details-marker { display: none; }
+.quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 768px) { .quick-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .quick-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.quick-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 10px 6px;
+  border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); cursor: pointer;
+}
+.quick-item.active { border-color: var(--primary); background: var(--primary-soft); }
+.quick-item.exists { opacity: .5; cursor: default; }
+.quick-bar { position: sticky; bottom: 8px; display: flex; justify-content: center; }
+@media (max-width: 767px) { .quick-bar { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+.quick-bar .btn { box-shadow: var(--shadow-lg); min-width: 200px; }
+.chip { cursor: default; }
+button.chip { cursor: pointer; }

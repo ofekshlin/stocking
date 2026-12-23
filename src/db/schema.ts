@@ -86,6 +86,8 @@ export const locations = sqliteTable(
     householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     emoji: text("emoji"),
+    /** Freezer locations: moving stock here can mark it frozen (SHL-109). */
+    isFreezer: integer("is_freezer", { mode: "boolean" }).default(false).notNull(),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: createdAt(),
   },
@@ -157,6 +159,14 @@ export const products = sqliteTable(
     minQuantity: real("min_quantity"),
     defaultShelfLifeDays: integer("default_shelf_life_days"),
     daysAfterOpening: integer("days_after_opening"),
+    /** Location the opened package is moved to (SHL-105). */
+    openLocationId: text("open_location_id").references(() => locations.id, { onDelete: "set null" }),
+    /** Grocy distinguishes "best before" from "expires" (SHL-104). */
+    expiryKind: text("expiry_kind", { enum: ["best_before", "expires"] }).default("best_before").notNull(),
+    defaultStoreId: text("default_store_id").references(() => stores.id, { onDelete: "set null" }),
+    doNotFreeze: integer("do_not_freeze", { mode: "boolean" }).default(false).notNull(),
+    daysAfterFreezing: integer("days_after_freezing"),
+    daysAfterThawing: integer("days_after_thawing"),
     notes: text("notes"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -214,6 +224,9 @@ export const stockBatches = sqliteTable(
     bestBefore: integer("best_before", { mode: "timestamp_ms" }),
     openedAt: integer("opened_at", { mode: "timestamp_ms" }),
     frozen: integer("frozen", { mode: "boolean" }).default(false).notNull(),
+    frozenAt: integer("frozen_at", { mode: "timestamp_ms" }),
+    thawedAt: integer("thawed_at", { mode: "timestamp_ms" }),
+    expiryKind: text("expiry_kind", { enum: ["best_before", "expires"] }).default("best_before").notNull(),
     purchasedAt: integer("purchased_at", { mode: "timestamp_ms" }),
     price: real("price"),
     storeId: text("store_id").references(() => stores.id, { onDelete: "set null" }),
@@ -240,6 +253,8 @@ export const stockMovements = sqliteTable(
     note: text("note"),
     undoneAt: integer("undone_at", { mode: "timestamp_ms" }),
     reversesMovementId: text("reverses_movement_id"),
+    /** JSON snapshot of affected batches before/after, used to undo (SHL-108). */
+    payload: text("payload", { mode: "json" }).$type<unknown>(),
     createdAt: createdAt(),
   },
   (t) => [index("stock_movements_household_idx").on(t.householdId, t.createdAt)],
@@ -272,6 +287,8 @@ export const shoppingItems = sqliteTable(
     note: text("note"),
     checkedAt: integer("checked_at", { mode: "timestamp_ms" }),
     checkedBy: text("checked_by").references(() => user.id, { onDelete: "set null" }),
+    /** Quantity collected so far in shopping mode (partial collection, SHL-119). */
+    pickedQuantity: real("picked_quantity").default(0).notNull(),
     createdAt: createdAt(),
   },
   (t) => [index("shopping_items_list_idx").on(t.listId)],

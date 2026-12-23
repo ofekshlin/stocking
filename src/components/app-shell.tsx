@@ -18,7 +18,7 @@ import {
   ShoppingCart,
   WifiOff,
 } from "lucide-react";
-import { SAMPLE_HOUSEHOLD, SAMPLE_USER } from "@/lib/sample-data";
+import { useViewer } from "@/components/viewer-context";
 import { useDemoStore } from "@/components/demo-store";
 
 const NAV_ITEMS = [
@@ -116,6 +116,7 @@ function SmartSearch({ placeholder }: { placeholder: string }) {
 }
 
 function HouseSwitcher({ compact }: { compact?: boolean }) {
+  const viewer = useViewer();
   const [open, setOpen] = useState(false);
   const { showToast } = useDemoStore();
   const ref = useRef<HTMLDivElement>(null);
@@ -131,7 +132,7 @@ function HouseSwitcher({ compact }: { compact?: boolean }) {
   const menu = open ? (
     <div className="menu" role="menu">
       <button type="button" role="menuitem" onClick={() => setOpen(false)}>
-        <span className="live-dot" /> {SAMPLE_HOUSEHOLD.name}
+        <span className="live-dot" /> {viewer.householdName}
       </button>
       <Link href="/onboarding" role="menuitem" onClick={() => setOpen(false)}>
         <Plus size={15} strokeWidth={1.85} /> בית חדש או הצטרפות
@@ -147,7 +148,7 @@ function HouseSwitcher({ compact }: { compact?: boolean }) {
           showToast("מצב הדגמה: הנתונים הם נתוני דוגמה");
         }}
       >
-        <Bell size={15} strokeWidth={1.85} /> מצב הדגמה
+        <Bell size={15} strokeWidth={1.85} /> {viewer.demo ? "מצב הדגמה" : "מחובר · הנתונים נשמרים בבית"}
       </button>
     </div>
   ) : null;
@@ -157,7 +158,7 @@ function HouseSwitcher({ compact }: { compact?: boolean }) {
       <div className="anchor" ref={ref}>
         <button type="button" className="house-pill" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}>
           <span className="live-dot" />
-          <span>{SAMPLE_HOUSEHOLD.name}</span>
+          <span>{viewer.householdName}</span>
           <ChevronDown size={14} strokeWidth={1.85} aria-hidden />
         </button>
         {menu}
@@ -168,9 +169,9 @@ function HouseSwitcher({ compact }: { compact?: boolean }) {
     <div className="anchor" ref={ref}>
       <button type="button" className="house-card" style={{ width: "100%", textAlign: "start" }} onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}>
         <span>
-          <span className="h-name" style={{ display: "block" }}>{SAMPLE_HOUSEHOLD.name}</span>
+          <span className="h-name" style={{ display: "block" }}>{viewer.householdName}</span>
           <span className="h-meta">
-            <span className="live-dot" /> {SAMPLE_HOUSEHOLD.members} חברים · מסונכרן
+            <span className="live-dot" /> {viewer.memberCount} {viewer.memberCount === 1 ? "חבר" : "חברים"}{viewer.demo ? " · מסונכרן" : ""}
           </span>
         </span>
         <ChevronDown size={15} strokeWidth={1.85} aria-hidden />
@@ -218,6 +219,7 @@ export function AppShell({
   const pathname = usePathname();
   const active = activeId(pathname);
   const online = useOnline();
+  const viewer = useViewer();
   const [query, setQuery] = useState("");
   const search = useMemo(() => ({ query, setQuery }), [query]);
 
@@ -275,13 +277,13 @@ export function AppShell({
 
           <div className="sidebar-footer">
             <div className="row-center">
-              <div className="avatar" style={{ width: 30, height: 30, fontSize: 12 }}>{SAMPLE_USER.initial}</div>
+              <div className="avatar" style={{ width: 30, height: 30, fontSize: 12 }}>{viewer.userName.trim().charAt(0) || "א"}</div>
               <div>
-                <div className="fs12 fw6">{SAMPLE_USER.name}</div>
-                <div className="fs11 muted">{SAMPLE_USER.role} · Google</div>
+                <div className="fs12 fw6">{viewer.userName}</div>
+                <div className="fs11 muted">{viewer.role === "admin" ? "מנהל בית" : "חבר בית"}{viewer.demo ? " · Google" : ""}</div>
               </div>
             </div>
-            <span className="sample-tag">נתוני דוגמה</span>
+            {viewer.demo ? <span className="sample-tag">נתוני דוגמה</span> : null}
           </div>
         </aside>
 
@@ -309,7 +311,7 @@ export function AppShell({
               <Settings size={19} strokeWidth={1.85} aria-hidden />
               <span>הגדרות</span>
             </Link>
-            <div className="avatar" style={{ width: 32, height: 32, fontSize: 12 }}>{SAMPLE_USER.initial}</div>
+            <div className="avatar" style={{ width: 32, height: 32, fontSize: 12 }}>{viewer.userName.trim().charAt(0) || "א"}</div>
           </div>
         </aside>
 
@@ -320,15 +322,15 @@ export function AppShell({
             <div className="row-center" style={{ gap: 6 }}>
               {!online ? (
                 <span className="offline-pill"><WifiOff size={12} strokeWidth={1.85} /> לא מקוון</span>
-              ) : (
+              ) : viewer.demo ? (
                 <span className="sample-tag">דוגמה</span>
-              )}
+              ) : null}
               <Link href="/notifications" className="icon-btn" style={{ width: 34, height: 34 }} aria-label="התראות">
                 <Bell size={16} strokeWidth={1.85} aria-hidden />
                 <span className="dot" />
               </Link>
               <Link href="/settings" className="avatar" style={{ width: 32, height: 32, fontSize: 12 }} aria-label="הגדרות וחשבון">
-                {SAMPLE_USER.initial}
+                {viewer.userName.trim().charAt(0) || "א"}
               </Link>
             </div>
           </header>
@@ -347,15 +349,15 @@ export function AppShell({
             <div className="topbar-actions">
               {!online ? (
                 <span className="offline-pill"><WifiOff size={12} strokeWidth={1.85} /> לא מקוון · מוצג מהמטמון</span>
-              ) : (
+              ) : viewer.demo ? (
                 <span className="sample-tag only-rail">נתוני דוגמה</span>
-              )}
+              ) : null}
               <QuickAddButton />
               <Link href="/notifications" className="icon-btn" aria-label="התראות">
                 <Bell size={17} strokeWidth={1.85} aria-hidden />
                 <span className="dot" />
               </Link>
-              <Link href="/settings" className="avatar only-rail" aria-label="הגדרות וחשבון">{SAMPLE_USER.initial}</Link>
+              <Link href="/settings" className="avatar only-rail" aria-label="הגדרות וחשבון">{viewer.userName.trim().charAt(0) || "א"}</Link>
             </div>
           </header>
 
@@ -412,6 +414,8 @@ function QuickAddButton() {
 
 export function QuickAddSheet({ onClose }: { onClose: () => void }) {
   const { showToast } = useDemoStore();
+  const viewer = useViewer();
+  const router = useRouter();
   const [name, setName] = useState("");
   return (
     <div className="sheet-backdrop" onClick={onClose} role="presentation">
@@ -423,13 +427,24 @@ export function QuickAddSheet({ onClose }: { onClose: () => void }) {
           <Link href="/scan" className="btn btn-secondary btn-sm" onClick={onClose}>חשבונית</Link>
           <Link href="/shopping" className="btn btn-secondary btn-sm" onClick={onClose}><ShoppingCart size={14} strokeWidth={1.85} /> פריט לקניות</Link>
         </div>
+        {viewer.demo ? null : (
+          <div className="row-center" style={{ flexWrap: "wrap", gap: 7 }}>
+            <Link href="/products/new" className="btn btn-soft btn-sm" onClick={onClose}><Plus size={14} strokeWidth={1.85} /> מוצר חדש</Link>
+            <Link href="/catalog/quick-add" className="btn btn-soft btn-sm" onClick={onClose}>מוצרי בסיס ותבלינים</Link>
+            <Link href="/stock/count" className="btn btn-soft btn-sm" onClick={onClose}>ספירת מלאי</Link>
+          </div>
+        )}
         <form
           className="col"
           style={{ gap: 10 }}
           onSubmit={(e) => {
             e.preventDefault();
             if (!name.trim()) return;
-            showToast("״" + name.trim() + "״ יתווסף למלאי כשהקטלוג יחובר למסד הנתונים");
+            if (viewer.demo) {
+              showToast("במצב הדגמה אי אפשר לשמור מוצרים. התחברו כדי לנהל מלאי אמיתי.");
+            } else {
+              router.push("/products/new?name=" + encodeURIComponent(name.trim()));
+            }
             onClose();
           }}
         >

@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { House } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
-import { googleConfigured } from "@/lib/auth";
+import { googleConfigured, devLoginEnabled } from "@/lib/auth";
+import { devSignInAction } from "@/app/dev-login-actions";
 
 export const metadata: Metadata = { title: "התחברות" };
 
 export default function LoginPage() {
+  if (!googleConfigured) {
+    // Technical details stay in the server log; users see a friendly message.
+    console.warn("[stocking] Google sign-in is not configured: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (see README).");
+  }
   return (
     <div className="auth-page">
       <div className="card auth-card">
@@ -24,7 +29,22 @@ export default function LoginPage() {
         <GoogleSignInButton disabled={!googleConfigured} />
         {!googleConfigured ? (
           <div className="alert-banner" style={{ alignItems: "flex-start" }}>
-            <div className="fs12">התחברות עם Google עדיין לא הוגדרה בשרת (חסרים GOOGLE_CLIENT_ID ו־GOOGLE_CLIENT_SECRET). בינתיים אפשר להתרשם מהאפליקציה במצב הדגמה.</div>
+            <div className="fs12">ההתחברות עם Google עדיין לא זמינה. בינתיים אפשר להתרשם מהאפליקציה במצב הדגמה.</div>
+          </div>
+        ) : null}
+        {devLoginEnabled ? (
+          <div className="col" style={{ gap: 6, borderTop: "1px dashed var(--border)", paddingTop: 10 }}>
+            <div className="fs11 muted">כלי פיתוח (לא זמין בגרסת הייצור)</div>
+            <div className="row-center" style={{ gap: 6 }}>
+              <form action={devSignInAction} style={{ flex: 1 }}>
+                <input type="hidden" name="user" value="1" />
+                <button type="submit" className="btn btn-soft btn-sm" style={{ width: "100%" }}>כניסת פיתוח</button>
+              </form>
+              <form action={devSignInAction} style={{ flex: 1 }}>
+                <input type="hidden" name="user" value="2" />
+                <button type="submit" className="btn btn-secondary btn-sm" style={{ width: "100%" }}>כניסת פיתוח (משתמש 2)</button>
+              </form>
+            </div>
           </div>
         ) : null}
         <Link href="/inventory" className="btn btn-soft">כניסה למצב הדגמה</Link>

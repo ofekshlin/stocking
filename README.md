@@ -44,3 +44,18 @@ Each user can choose light / dark / auto mode, one of four color palettes (sage,
 ## License
 
 MIT
+
+## Catalog, stock and shopping (milestones 4, 5, 7)
+
+When signed in, the inventory, product, catalog, stock count, movement log, scan and shopping screens read and write the active household's data. Signed-out visitors still see the demo screens with sample data.
+
+- **Catalog** (`/catalog`): products (with image upload, gallery, image URL or emoji), locations, categories, units and conversions, parent products, stores and prices, and quick add of basics and spices.
+- **Stock**: batches with expiry ("best before" or "expires"), opening with days-after-opening, moving between locations, stock count, freeze/thaw, and a movement log (`/stock/log`) with undo.
+- **Shopping** (`/shopping`): several shared lists, paste or dictate items, grouping by supermarket department, auto-fill from low stock and expiring products, shopping mode with partial collection, and finishing a purchase moves collected items into stock.
+- **Barcodes** (`/scan`): camera scanning (BarcodeDetector), scanning from a photo, or manual entry. Looks up the household's barcodes, then the shared barcode table, then Open Food Facts.
+
+### Development sign-in
+
+Google OAuth credentials are not required for local development. In `pnpm dev`, the login page shows **כניסת פיתוח** buttons that sign in local development users (the first one gets a development household). This is disabled in production builds (`next build` / `next start`), and can also be turned off in development with `STOCKING_DEV_LOGIN=off`.
+
+Run `pnpm db:migrate` after pulling schema changes.
