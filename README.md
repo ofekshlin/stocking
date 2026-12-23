@@ -59,3 +59,12 @@ When signed in, the inventory, product, catalog, stock count, movement log, scan
 Google OAuth credentials are not required for local development. In `pnpm dev`, the login page shows **כניסת פיתוח** buttons that sign in local development users (the first one gets a development household). This is disabled in production builds (`next build` / `next start`), and can also be turned off in development with `STOCKING_DEV_LOGIN=off`.
 
 Run `pnpm db:migrate` after pulling schema changes.
+
+### Receipts, commands, recipes and household management
+
+- **Receipts** (`/receipts`, SHL-112..114): upload a PDF / JPG / PNG / text file, paste a receipt link, or paste receipt text. Digital receipts are parsed deterministically; every receipt opens a review screen where items can be matched to catalog products, marked as household goods, given an expiry and location, and only then confirmed into stock (bought items are removed from the shopping lists). Photos and scanned PDFs need an AI provider: the provider interface is in `src/lib/receipt-providers.ts`, and no provider is configured, so those receipts open an empty review for manual entry.
+- **Hebrew commands** (`/scan` → פקודה קולית, SHL-115): text or speech (Web Speech API, `he-IL`). Updates are previewed and applied only after confirmation.
+- **Israeli barcodes** (SHL-111): `pnpm barcodes:import` downloads public Shufersal PriceFull files and fills the shared barcode table (about 13,500 barcodes from 5 stores).
+- **Recipes and weekly menu** (`/recipes`, SHL-121..127): recipe book, stock match percentage, "what to cook today", import from a link (schema.org) or pasted text, kitchen mode with wake lock and read-aloud, weekly menu with one-click shopping fill, kosher / vegetarian / allergen preferences. Shopping auto-fill also adds ingredients missing for the week's planned recipes (SHL-117).
+- **Household management** (`/household`, SHL-128..133): recurring chores, tasks, equipment, batteries, calendar with Hebrew dates, custom lists and custom fields.
+- **Sync** (SHL-93): signed-in clients poll `/api/sync` every 5 seconds and refresh when household data changed.

@@ -17,6 +17,8 @@ import {
   setPicked,
   updateItem,
 } from "@/lib/shopping";
+import { addWeekMissingToShopping, weekStart } from "@/lib/recipes";
+import { dayKey } from "@/lib/dates";
 
 export interface ShoppingActionResult {
   ok: boolean;
@@ -97,8 +99,14 @@ export async function clearCheckedAction(fd: FormData) {
 
 export async function autoFillAction(fd: FormData) {
   return run(async (h) => {
-    const r = await autoFill(h, str(fd, "listId"));
-    return r.total ? "נוספו " + r.total + " פריטים (" + r.low + " ממלאי נמוך · " + r.expiring + " עומדים לפוג)" : "אין כרגע מוצרים במלאי נמוך או שעומדים לפוג";
+    const listId = str(fd, "listId");
+    const r = await autoFill(h, listId);
+    // SHL-117: also add ingredients missing for the recipes planned this week.
+    const week = await addWeekMissingToShopping(h, weekStart(dayKey(new Date())), listId);
+    const total = r.total + week.added;
+    return total
+      ? "נוספו " + total + " פריטים (" + r.low + " ממלאי נמוך · " + r.expiring + " עומדים לפוג · " + week.added + " חסרים למתכונים השבוע)"
+      : "אין כרגע מוצרים במלאי נמוך, שעומדים לפוג או חסרים למתכונים השבוע";
   });
 }
 

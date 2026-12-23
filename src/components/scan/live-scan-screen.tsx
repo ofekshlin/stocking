@@ -8,6 +8,7 @@ import { useDemoStore } from "@/components/demo-store";
 import { lookupBarcodeAction, type BarcodeLookupResult } from "@/app/barcode-actions";
 import { consumeAction, purchaseAction } from "@/app/stock-actions";
 import { useStockAction } from "@/components/stock/use-stock-action";
+import { CommandPanel } from "./command-panel";
 
 type Mode = "barcode" | "receipt-ai" | "receipt-link" | "voice";
 
@@ -254,12 +255,23 @@ export function LiveScanScreen() {
     </div>
   );
 
-  const altPanel = mode !== "barcode" ? (
-    <div className="card col" style={{ gap: 10 }}>
-      <div className="card-title"><span>{MODES.find((m) => m.id === mode)?.label}</span><span className="chip neutral">בקרוב</span></div>
-      <div className="fs12 sec">היכולת הזו תתווסף בהמשך אבן הדרך של ברקודים וחשבוניות.</div>
-    </div>
-  ) : null;
+  const altPanel =
+    mode === "voice" ? (
+      <CommandPanel />
+    ) : mode !== "barcode" ? (
+      <div className="card col" style={{ gap: 10, alignItems: "flex-start" }}>
+        <div className="card-title" style={{ width: "100%" }}><span>{MODES.find((m) => m.id === mode)?.label}</span></div>
+        <div className="fs12 sec">
+          {mode === "receipt-link"
+            ? "מדביקים קישור לקבלה דיגיטלית, והפריטים מוצגים במסך אישור לפני שהם נכנסים למלאי."
+            : "מעלים צילום, JPG, PNG או PDF, או מדביקים את טקסט הקבלה. הפריטים מוצגים במסך אישור לפני שהם נכנסים למלאי."}
+        </div>
+        <Link href={mode === "receipt-link" ? "/receipts?tab=link" : "/receipts"} className="btn btn-primary btn-sm">
+          {mode === "receipt-link" ? <LinkIcon size={14} strokeWidth={1.85} aria-hidden /> : <Receipt size={14} strokeWidth={1.85} aria-hidden />}
+          {mode === "receipt-link" ? "פתיחת קבלה מקישור" : "העלאת חשבונית"}
+        </Link>
+      </div>
+    ) : null;
 
   return (
     <>

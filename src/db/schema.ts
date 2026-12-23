@@ -446,3 +446,126 @@ export const pushSubscriptions = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.endpoint] })],
 );
+
+// ---------- Milestone 6: receipts (SHL-112..SHL-114) ----------
+
+export const receipts = sqliteTable(
+  "receipts",
+  {
+    id: id(),
+    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    source: text("source", { enum: ["upload", "link", "text"] }).notNull(),
+    fileName: text("file_name"),
+    sourceUrl: text("source_url"),
+    storeName: text("store_name"),
+    purchasedOn: text("purchased_on"), // YYYY-MM-DD
+    total: real("total"),
+    /** How the items were extracted: pdf-text, html, plain-text, image (no extraction), ai. */
+    extraction: text("extraction").default("plain-text").notNull(),
+    status: text("status", { enum: ["review", "confirmed", "discarded"] }).default("review").notNull(),
+    rawText: text("raw_text"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    confirmedAt: integer("confirmed_at", { mode: "timestamp_ms" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("receipts_household_idx").on(t.householdId, t.createdAt)],
+);
+
+export const receiptItems = sqliteTable(
+  "receipt_items",
+  {
+    id: id(),
+    receiptId: text("receipt_id").notNull().references(() => receipts.id, { onDelete: "cascade" }),
+    position: integer("position").default(0).notNull(),
+    rawName: text("raw_name").notNull(),
+    barcode: text("barcode"),
+    quantity: real("quantity").default(1).notNull(),
+    price: real("price"),
+    productId: text("product_id").references(() => products.id, { onDelete: "set null" }),
+    /** food goes to stock; household (cleaning, disposables...) is kept for records only. */
+    kind: text("kind", { enum: ["food", "household"] }).default("food").notNull(),
+    included: integer("included", { mode: "boolean" }).default(true).notNull(),
+    bestBefore: text("best_before"), // YYYY-MM-DD
+    locationId: text("location_id").references(() => locations.id, { onDelete: "set null" }),
+  },
+  (t) => [index("receipt_items_receipt_idx").on(t.receiptId)],
+);
+
+// ---------- Milestone 8: recipe details and dietary preferences (SHL-121..SHL-127) ----------
+
+export const recipeDetails = sqliteTable("recipe_details", {
+  recipeId: text("recipe_id").primaryKey().references(() => recipes.id, { onDelete: "cascade" }),
+  emoji: text("emoji"),
+  /** meat | dairy | pareve | unknown */
+  kashrut: text("kashrut", { enum: ["meat", "dairy", "pareve", "unknown"] }).default("unknown").notNull(),
+  vegetarian: integer("vegetarian", { mode: "boolean" }).default(false).notNull(),
+  vegan: integer("vegan", { mode: "boolean" }).default(false).notNull(),
+  /** Allergens / sensitivities contained, e.g. ["גלוטן", "אגוזים"]. */
+  allergens: text("allergens", { mode: "json" }).$type<string[]>(),
+});
+
+export const householdFoodPreferences = sqliteTable("household_food_preferences", {
+  householdId: text("household_id").primaryKey().references(() => households.id, { onDelete: "cascade" }),
+  kosherOnly: integer("kosher_only", { mode: "boolean" }).default(false).notNull(),
+  vegetarian: integer("vegetarian", { mode: "boolean" }).default(false).notNull(),
+  vegan: integer("vegan", { mode: "boolean" }).default(false).notNull(),
+  avoidAllergens: text("avoid_allergens", { mode: "json" }).$type<string[]>(),
+  updatedAt: updatedAt(),
+});
+
+// ---------- Milestone 9: household management (SHL-128..SHL-133) ----------
+
+export const equipmentDetails = sqliteTable("equipment_details", {
+  equipmentId: text("equipment_id").primaryKey().references(() => equipment.id, { onDelete: "cascade" }),
+  instructions: text("instructions"),
+  emoji: text("emoji"),
+});
+
+export const customFieldEntity = ["product", "equipment", "chore", "task"] as const;
+
+export const customFields = sqliteTable(
+  "custom_fields",
+  {
+    id: id(),
+    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    entity: text("entity", { enum: customFieldEntity }).notNull(),
+    name: text("name").notNull(),
+    fieldType: text("field_type", { enum: ["text", "number", "date", "checkbox"] }).default("text").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("custom_fields_household_entity_name_uq").on(t.householdId, t.entity, t.name)],
+);
+
+export const customFieldValues = sqliteTable(
+  "custom_field_values",
+  {
+    fieldId: text("field_id").notNull().references(() => customFields.id, { onDelete: "cascade" }),
+    entityId: text("entity_id").notNull(),
+    value: text("value"),
+  },
+  (t) => [primaryKey({ columns: [t.fieldId, t.entityId] })],
+);
+
+export const customLists = sqliteTable(
+  "custom_lists",
+  {
+    id: id(),
+    householdId: text("household_id").notNull().references(() => households.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("custom_lists_household_idx").on(t.householdId)],
+);
+
+export const customListItems = sqliteTable(
+  "custom_list_items",
+  {
+    id: id(),
+    listId: text("list_id").notNull().references(() => customLists.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    done: integer("done", { mode: "boolean" }).default(false).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("custom_list_items_list_idx").on(t.listId)],
+);

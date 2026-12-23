@@ -254,3 +254,33 @@ select.input { appearance: auto; }
 .quick-bar .btn { box-shadow: var(--shadow-lg); min-width: 200px; }
 .chip { cursor: default; }
 button.chip { cursor: pointer; }
+
+/* Live inventory toolbar: actions stay on one line (scroll sideways on narrow phones). */
+.inv-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.inv-toolbar-actions {
+  display: flex; gap: 6px; flex-wrap: nowrap; min-width: 0; max-width: 100%;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 1px;
+}
+.inv-toolbar-actions::-webkit-scrollbar { display: none; }
+.inv-toolbar-actions > * { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 767px) {
+  .inv-toolbar { flex-wrap: wrap; row-gap: 8px; }
+  .inv-toolbar-actions { flex: 1 1 100%; justify-content: flex-start; gap: 5px; }
+  .inv-toolbar .seg { margin-inline-start: auto; }
+  .inv-toolbar-actions .btn-sm { padding-inline: 7px; gap: 4px; }
+}
+@media (max-width: 359px) {
+  .inv-toolbar-actions .btn-sm svg { display: none; }
+}
+
+/* Quick add: the sticky action bar sits on an opaque strip so it never covers the product tiles. */
+.quick-bar {
+  bottom: 0; padding: 10px 0 8px; z-index: 4;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 767px) {
+  .quick-bar { bottom: calc(74px + env(safe-area-inset-bottom)); padding-bottom: 10px; }
+}
+
+.quick-bar .btn:disabled { opacity: 1; background: var(--primary-soft); color: var(--primary-ink); box-shadow: none; }

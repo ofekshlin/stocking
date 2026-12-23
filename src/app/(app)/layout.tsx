@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { count, eq } from "drizzle-orm";
 import { DemoStoreProvider } from "@/components/demo-store";
 import { Toast } from "@/components/toast";
+import { LiveSync } from "@/components/live-sync";
 import { ViewerProvider, type ViewerInfo } from "@/components/viewer-context";
 import { auth } from "@/lib/auth";
 import { getActiveHousehold } from "@/lib/households";
@@ -25,6 +26,7 @@ export default async function AppGroupLayout({ children }: { children: ReactNode
       <DemoStoreProvider>
         {children}
         <Toast />
+        {info.demo ? null : <LiveSync />}
       </DemoStoreProvider>
     </ViewerProvider>
   );

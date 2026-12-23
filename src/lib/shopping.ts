@@ -143,7 +143,16 @@ export interface AddItemInput {
 
 export async function addItem(householdId: string, listId: string, input: AddItemInput) {
   await requireList(householdId, listId);
-  const name = input.name.trim();
+  let name = input.name.trim();
+  let quantity = input.quantity ?? null;
+  // Single-item entry goes through the same parser, so "-3 עגבניות" becomes 3 x עגבניות.
+  if (!input.productId && name) {
+    const parsed = parseShoppingLine(name);
+    if (parsed) {
+      name = parsed.name;
+      if (parsed.quantity !== null && (quantity === null || quantity === undefined)) quantity = parsed.quantity;
+    } else name = "";
+  }
   if (!name) throw new ShoppingError("חסר שם פריט");
   const db = getDb();
   let product = null as typeof products.$inferSelect | null;
@@ -157,7 +166,7 @@ export async function addItem(householdId: string, listId: string, input: AddIte
   const open = await db.select().from(shoppingItems).where(and(eq(shoppingItems.listId, listId), isNull(shoppingItems.checkedAt)));
   const dup = open.find((i) => (product && i.productId === product.id) || i.name === (product?.name ?? name));
   if (dup) {
-    if (input.quantity) await db.update(shoppingItems).set({ quantity: (dup.quantity ?? 0) + input.quantity }).where(eq(shoppingItems.id, dup.id));
+    if (quantity) await db.update(shoppingItems).set({ quantity: (dup.quantity ?? 0) + quantity }).where(eq(shoppingItems.id, dup.id));
     return dup;
   }
   const [row] = await db
@@ -166,7 +175,7 @@ export async function addItem(householdId: string, listId: string, input: AddIte
       listId,
       productId: product?.id ?? null,
       name: product?.name ?? name,
-      quantity: input.quantity ?? null,
+      quantity,
       unitId: product?.unitId ?? null,
       note: input.note?.trim() || null,
       source: input.source ?? "manual",
@@ -175,22 +184,42 @@ export async function addItem(householdId: string, listId: string, input: AddIte
   return row;
 }
 
-/** Parses pasted or dictated text: lines, commas, "2 חלב", "חלב x2", "חלב 2". */
-export function parseShoppingText(text: string): { name: string; quantity: number | null }[] {
+/**
+ * Parses pasted or dictated text: lines, commas, "2 חלב", "חלב x2", "חלב 2".
+ * List markers ("-", "*", "•", "1.", "1)") are removed even when glued to the
+ * quantity ("-3 עגבניות" -> 3 x עגבניות), so a marker never becomes part of a name.
+ */
+export function parseShoppingText(text: string, opts: { splitConjunctions?: boolean } = {}): { name: string; quantity: number | null }[] {
   return text
-    .split(/[\n,;]+|\s+ו-?(?=\S)/)
-    .map((part) => part.replace(/^\s*(?:[-*•]\s*|\d+[.)]\s+)/, "").trim())
+    .split(opts.splitConjunctions === false ? /[\n,;]+/ : /[\n,;]+|\s+ו-?(?=\S)/)
+    .map((part) => stripListMarker(part))
     .filter(Boolean)
     .map((part) => {
       let m = /^(\d+(?:[.,]\d+)?)\s*(?:x|×)?\s+(.+)$/.exec(part);
-      if (m) return { name: m[2].trim(), quantity: Number(m[1].replace(",", ".")) };
+      if (m) return { name: cleanItemName(m[2]), quantity: Number(m[1].replace(",", ".")) };
       m = /^(.+?)\s*(?:x|×)\s*(\d+(?:[.,]\d+)?)$/i.exec(part);
-      if (m) return { name: m[1].trim(), quantity: Number(m[2].replace(",", ".")) };
+      if (m) return { name: cleanItemName(m[1]), quantity: Number(m[2].replace(",", ".")) };
       m = /^(.+?)\s+(\d+(?:[.,]\d+)?)$/.exec(part);
-      if (m) return { name: m[1].trim(), quantity: Number(m[2].replace(",", ".")) };
-      return { name: part, quantity: null };
+      if (m) return { name: cleanItemName(m[1]), quantity: Number(m[2].replace(",", ".")) };
+      return { name: cleanItemName(part), quantity: null };
     })
-    .filter((i) => i.name.length > 0);
+    .filter((i) => i.name.length > 0 && /[\p{L}\p{N}]/u.test(i.name));
+}
+
+function stripListMarker(part: string): string {
+  return part
+    .replace(/^\s*(?:[-–—*•·]+\s*|(?<!\d)\d{1,2}[.)]\s+)+/, "")
+    .replace(/\s*[-–—*•·]+\s*$/, "")
+    .trim();
+}
+
+function cleanItemName(name: string): string {
+  return stripListMarker(name).replace(/\s+/g, " ").trim();
+}
+
+/** Parses one line (no splitting) into a name and an optional quantity. Returns null when nothing is left. */
+export function parseShoppingLine(line: string): { name: string; quantity: number | null } | null {
+  return parseShoppingText(line, { splitConjunctions: false }).at(0) ?? null;
 }
 
 export async function addManyFromText(householdId: string, listId: string, text: string) {

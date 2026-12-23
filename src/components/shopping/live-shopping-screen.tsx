@@ -178,7 +178,7 @@ export function LiveShoppingScreen({
         <div className="alert-banner primary not-phone">
           <div className="row-center">
             <span style={{ color: "var(--primary-ink)" }}><Sparkles size={17} strokeWidth={1.85} aria-hidden /></span>
-            <div style={{ fontSize: 12.5 }}><strong style={{ color: "var(--primary-ink)" }}>מילוי חכם:</strong> {autoCount} פריטים נוספו אוטומטית ({lowCount} ממלאי נמוך · {autoCount - lowCount} מתפוגה קרובה)</div>
+            <div style={{ fontSize: 12.5 }}><strong style={{ color: "var(--primary-ink)" }}>מילוי חכם:</strong> {autoCount} פריטים נוספו אוטומטית ({lowCount} ממלאי נמוך · {autoCount - lowCount} ממתכונים ותפוגה קרובה)</div>
           </div>
           <span className="chip primary">משותף לבני הבית</span>
         </div>

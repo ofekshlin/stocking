@@ -152,8 +152,8 @@ export function LiveInventoryScreen({ items, locations }: { items: LiveItem[]; l
         ))}
       </div>
 
-      <div className="row-between" style={{ gap: 8, flexWrap: "wrap" }}>
-        <div className="row-center" style={{ gap: 6, flexWrap: "wrap" }}>
+      <div className="inv-toolbar">
+        <div className="inv-toolbar-actions">
           <Link href="/products/new" className="btn btn-primary btn-sm"><Plus size={14} strokeWidth={1.85} aria-hidden /> מוצר חדש</Link>
           <Link href="/catalog" className="btn btn-secondary btn-sm"><Tags size={14} strokeWidth={1.85} aria-hidden /> קטלוג</Link>
           <Link href="/stock/count" className="btn btn-secondary btn-sm"><ClipboardList size={14} strokeWidth={1.85} aria-hidden /> ספירת מלאי</Link>
