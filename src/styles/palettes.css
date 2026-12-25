@@ -1,0 +1,174 @@
+/* Color palettes. Each palette defines light tokens on :root[data-palette]
+   and dark tokens on :root[data-palette][data-theme="dark"].
+   Palettes are data: add a block here and an entry in src/lib/preferences.ts. */
+
+:root,
+:root[data-palette="sage"] {
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --surface-subtle: #F0EFE9;
+  --surface-elevated: #FFFFFF;
+  --border: #E6E3DA;
+  --border-strong: #D5D0C3;
+  --text: #18201C;
+  --text-secondary: #526058;
+  --text-muted: #7C8B82;
+  --primary: #1F7A5A;
+  --primary-hover: #186348;
+  --primary-soft: #E5F4EE;
+  --primary-ink: #13543D;
+  --primary-2: #155E45;
+  --on-primary: #FFFFFF;
+  --accent: #D97736;
+  --accent-soft: #FEF0E4;
+  --accent-ink: #9A4A16;
+}
+
+:root[data-palette="ocean"] {
+  --bg: #F3F6F8;
+  --surface: #FFFFFF;
+  --surface-subtle: #E9EFF3;
+  --surface-elevated: #FFFFFF;
+  --border: #DCE4E9;
+  --border-strong: #C6D3DB;
+  --text: #14202A;
+  --text-secondary: #4C5E6B;
+  --text-muted: #788A97;
+  --primary: #1F6FA8;
+  --primary-hover: #185A8A;
+  --primary-soft: #E2F0F9;
+  --primary-ink: #144E78;
+  --primary-2: #154F7A;
+  --on-primary: #FFFFFF;
+  --accent: #E08A2E;
+  --accent-soft: #FDF1E1;
+  --accent-ink: #9A5712;
+}
+
+:root[data-palette="terracotta"] {
+  --bg: #F8F4F0;
+  --surface: #FFFFFF;
+  --surface-subtle: #F1EAE3;
+  --surface-elevated: #FFFFFF;
+  --border: #E8DDD3;
+  --border-strong: #D8C8BA;
+  --text: #241A15;
+  --text-secondary: #64544B;
+  --text-muted: #8E7C71;
+  --primary: #B8502E;
+  --primary-hover: #9A4225;
+  --primary-soft: #FBEAE2;
+  --primary-ink: #8A3A1F;
+  --primary-2: #8E3D22;
+  --on-primary: #FFFFFF;
+  --accent: #3F7D6A;
+  --accent-soft: #E4F1EC;
+  --accent-ink: #2A5B4C;
+}
+
+:root[data-palette="lavender"] {
+  --bg: #F6F4F9;
+  --surface: #FFFFFF;
+  --surface-subtle: #EEEAF4;
+  --surface-elevated: #FFFFFF;
+  --border: #E3DDEC;
+  --border-strong: #D1C8DF;
+  --text: #1E1A27;
+  --text-secondary: #5A5268;
+  --text-muted: #847B93;
+  --primary: #6D4FB3;
+  --primary-hover: #5B409A;
+  --primary-soft: #EEE8F9;
+  --primary-ink: #4F3689;
+  --primary-2: #513A8C;
+  --on-primary: #FFFFFF;
+  --accent: #D97736;
+  --accent-soft: #FEF0E4;
+  --accent-ink: #9A4A16;
+}
+
+/* ---------- Dark mode ---------- */
+:root[data-theme="dark"],
+:root[data-palette="sage"][data-theme="dark"] {
+  --bg: #111614;
+  --surface: #19211E;
+  --surface-subtle: #222C28;
+  --surface-elevated: #202A26;
+  --border: #2B3732;
+  --border-strong: #394842;
+  --text: #F2F5F3;
+  --text-secondary: #A6B5AE;
+  --text-muted: #75867E;
+  --primary: #34D399;
+  --primary-hover: #24B883;
+  --primary-soft: rgba(52, 211, 153, 0.14);
+  --primary-ink: #6EE7B7;
+  --primary-2: #10B981;
+  --on-primary: #0B1F17;
+  --accent: #FB923C;
+  --accent-soft: rgba(251, 146, 60, 0.15);
+  --accent-ink: #FDBA74;
+}
+
+:root[data-palette="ocean"][data-theme="dark"] {
+  --bg: #0F1418;
+  --surface: #172026;
+  --surface-subtle: #1F2A32;
+  --surface-elevated: #1C262D;
+  --border: #2A3842;
+  --border-strong: #384A56;
+  --text: #F1F5F7;
+  --text-secondary: #A4B4BE;
+  --text-muted: #73858F;
+  --primary: #38BDF8;
+  --primary-hover: #1FA8E6;
+  --primary-soft: rgba(56, 189, 248, 0.14);
+  --primary-ink: #7DD3FC;
+  --primary-2: #0EA5E9;
+  --on-primary: #06202E;
+  --accent: #FBBF6B;
+  --accent-soft: rgba(251, 191, 107, 0.15);
+  --accent-ink: #FCD9A0;
+}
+
+:root[data-palette="terracotta"][data-theme="dark"] {
+  --bg: #171210;
+  --surface: #221B17;
+  --surface-subtle: #2C231E;
+  --surface-elevated: #28201B;
+  --border: #3A2E27;
+  --border-strong: #4C3C33;
+  --text: #F6F2EF;
+  --text-secondary: #B8A9A0;
+  --text-muted: #8A7A71;
+  --primary: #F08A66;
+  --primary-hover: #E0744E;
+  --primary-soft: rgba(240, 138, 102, 0.15);
+  --primary-ink: #F6B199;
+  --primary-2: #D9704B;
+  --on-primary: #2A110A;
+  --accent: #6FC2A8;
+  --accent-soft: rgba(111, 194, 168, 0.15);
+  --accent-ink: #9EDBC7;
+}
+
+:root[data-palette="lavender"][data-theme="dark"] {
+  --bg: #131118;
+  --surface: #1C1924;
+  --surface-subtle: #26222F;
+  --surface-elevated: #231F2C;
+  --border: #322D3E;
+  --border-strong: #433C52;
+  --text: #F4F2F7;
+  --text-secondary: #B0A9BD;
+  --text-muted: #807890;
+  --primary: #B49CF0;
+  --primary-hover: #A085E8;
+  --primary-soft: rgba(180, 156, 240, 0.15);
+  --primary-ink: #CDBBF7;
+  --primary-2: #8B72D6;
+  --on-primary: #1B1233;
+  --accent: #FB923C;
+  --accent-soft: rgba(251, 146, 60, 0.15);
+  --accent-ink: #FDBA74;
+}

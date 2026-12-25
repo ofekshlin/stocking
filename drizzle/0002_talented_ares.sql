@@ -1,0 +1,1 @@
+ALTER TABLE `shopping_items` ADD `picked_quantity` real DEFAULT 0 NOT NULL;
