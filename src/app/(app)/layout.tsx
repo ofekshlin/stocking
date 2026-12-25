@@ -10,15 +10,18 @@ import { getActiveHousehold } from "@/lib/households";
 import { getDb } from "@/db";
 import { householdMembers } from "@/db/schema";
 import { SAMPLE_HOUSEHOLD, SAMPLE_USER } from "@/lib/sample-data";
+import { countActiveAlerts } from "@/lib/alerts";
+import { DEMO_ALERTS } from "@/lib/demo-alerts";
 
 export default async function AppGroupLayout({ children }: { children: ReactNode }) {
-  let info: ViewerInfo = { demo: true, householdName: SAMPLE_HOUSEHOLD.name, memberCount: SAMPLE_HOUSEHOLD.members, userName: SAMPLE_USER.name, role: "admin" };
+  let info: ViewerInfo = { demo: true, householdName: SAMPLE_HOUSEHOLD.name, memberCount: SAMPLE_HOUSEHOLD.members, userName: SAMPLE_USER.name, role: "admin", alertCount: DEMO_ALERTS.length };
   const session = await auth.api.getSession({ headers: await headers() });
   if (session) {
     const household = await getActiveHousehold(session.user.id);
     if (household) {
       const [row] = await getDb().select({ n: count() }).from(householdMembers).where(eq(householdMembers.householdId, household.id));
-      info = { demo: false, householdName: household.name, memberCount: row?.n ?? 1, userName: session.user.name, role: household.role };
+      const alertCount = await countActiveAlerts(household.id, session.user.id);
+      info = { demo: false, householdName: household.name, memberCount: row?.n ?? 1, userName: session.user.name, role: household.role, alertCount };
     }
   }
   return (

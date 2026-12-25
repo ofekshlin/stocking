@@ -4,15 +4,9 @@ import { NotificationCenter } from "@/components/notifications/notification-cent
 import { getViewer } from "@/lib/viewer";
 import { computeAlerts, getNotificationSettings } from "@/lib/alerts";
 import { countPushSubscriptions, pushConfigured } from "@/lib/push";
+import { DEMO_ALERTS } from "@/lib/demo-alerts";
 
 export const metadata: Metadata = { title: "מרכז התראות" };
-
-const DEMO_ALERTS = [
-  { emoji: "🥛", title: "חלב תנובה 3% פג בעוד יומיים", sub: "פתוח · מקרר", chip: "תפוגה", tone: "danger" },
-  { emoji: "🥛", title: "שמנת מתוקה 38% פגה בעוד 3 ימים", sub: "מקרר", chip: "תפוגה", tone: "warn" },
-  { emoji: "🥚", title: "ביצים L מתחת לכמות המינימום", sub: "נותרו 4 · מינימום 6", chip: "מלאי נמוך", tone: "warn" },
-  { emoji: "🔋", title: "שלט מזגן סלון · טעינה בקרוב", sub: "נטען לפני 45 יום", chip: "סוללות", tone: "accent" },
-];
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const viewer = await getViewer();

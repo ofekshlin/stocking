@@ -263,7 +263,11 @@ export function AppShell({
             <Link href="/notifications" className="nav-item">
               <Bell size={17} strokeWidth={1.85} aria-hidden />
               <span>מרכז התראות</span>
-              <span className="badge">4</span>
+              {viewer.alertCount > 0 ? (
+                <span className="badge" aria-label={viewer.alertCount + " התראות פתוחות"}>
+                  {viewer.alertCount > 99 ? "99+" : viewer.alertCount}
+                </span>
+              ) : null}
             </Link>
             <Link href="/reports" className="nav-item">
               <BarChart3 size={17} strokeWidth={1.85} aria-hidden />
