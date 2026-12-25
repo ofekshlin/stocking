@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     // Receipt uploads (PDF / photos) up to 8MB (SHL-112).
     serverActions: { bodySizeLimit: "9mb" },
   },
+  // Bundle the local demo database (when present) so previews without Turso can copy it to /tmp.
+  outputFileTracingIncludes: {
+    "/*": ["./local.db"],
+  },
   turbopack: {
     rules: {
       "*.css": {
