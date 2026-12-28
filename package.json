@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-demo-db.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db-migrate.mjs",
+    "db:demo": "node scripts/build-demo-db.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "barcodes:import": "node scripts/import-israeli-barcodes.mjs"
   },

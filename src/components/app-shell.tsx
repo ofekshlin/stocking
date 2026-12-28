@@ -20,14 +20,32 @@ import {
 } from "lucide-react";
 import { useViewer } from "@/components/viewer-context";
 import { useDemoStore } from "@/components/demo-store";
+import { SAMPLE_SHOPPING } from "@/lib/sample-data";
 
 const NAV_ITEMS = [
-  { id: "inventory", href: "/inventory", label: "מלאי", Icon: Package, badge: null as string | null },
-  { id: "shopping", href: "/shopping", label: "קניות", Icon: ShoppingCart, badge: "9" },
-  { id: "scan", href: "/scan", label: "סריקה", Icon: ScanLine, badge: null },
-  { id: "recipes", href: "/recipes", label: "מתכונים", Icon: ChefHat, badge: null },
-  { id: "household", href: "/household", label: "משק בית", Icon: House, badge: "3" },
+  { id: "inventory", href: "/inventory", label: "מלאי", Icon: Package },
+  { id: "shopping", href: "/shopping", label: "קניות", Icon: ShoppingCart },
+  { id: "scan", href: "/scan", label: "סריקה", Icon: ScanLine },
+  { id: "recipes", href: "/recipes", label: "מתכונים", Icon: ChefHat },
+  { id: "household", href: "/household", label: "משק בית", Icon: House },
 ] as const;
+
+const DEMO_SHOPPING_ITEMS = SAMPLE_SHOPPING.flatMap((d) => d.items);
+
+function badgeText(n: number): string {
+  return n > 99 ? "99+" : String(n);
+}
+
+/** Real navigation badge counts. In demo mode the shopping count follows the sample list's check state. */
+function useNavBadges(): Record<string, { count: number; label: string } | undefined> {
+  const viewer = useViewer();
+  const { checked } = useDemoStore();
+  const shopping = viewer.demo ? DEMO_SHOPPING_ITEMS.filter((i) => !checked[i.id]).length : viewer.shoppingCount;
+  return {
+    shopping: shopping > 0 ? { count: shopping, label: shopping + " פריטים לקנות" } : undefined,
+    household: viewer.householdCount > 0 ? { count: viewer.householdCount, label: viewer.householdCount + " משימות ומטלות פתוחות" } : undefined,
+  };
+}
 
 function activeId(pathname: string): string {
   if (pathname.startsWith("/inventory") || pathname.startsWith("/products")) return "inventory";
@@ -220,6 +238,7 @@ export function AppShell({
   const active = activeId(pathname);
   const online = useOnline();
   const viewer = useViewer();
+  const badges = useNavBadges();
   const [query, setQuery] = useState("");
   const search = useMemo(() => ({ query, setQuery }), [query]);
 
@@ -242,7 +261,7 @@ export function AppShell({
 
           <nav className="nav-group">
             <div className="nav-label">ניווט ראשי</div>
-            {NAV_ITEMS.map(({ id, href, label, Icon, badge }) =>
+            {NAV_ITEMS.map(({ id, href, label, Icon }) =>
               id === "scan" ? (
                 <Link key={id} href={href} className="nav-item scan-cta" aria-current={active === id ? "page" : undefined}>
                   <Icon size={18} strokeWidth={1.85} aria-hidden />
@@ -252,7 +271,11 @@ export function AppShell({
                 <Link key={id} href={href} className={"nav-item" + (active === id ? " active" : "")} aria-current={active === id ? "page" : undefined}>
                   <Icon size={18} strokeWidth={1.85} aria-hidden />
                   <span>{label}</span>
-                  {badge ? <span className="badge">{badge}</span> : null}
+                  {badges[id] ? (
+                    <span className="badge" aria-label={badges[id]!.label}>
+                      {badgeText(badges[id]!.count)}
+                    </span>
+                  ) : null}
                 </Link>
               ),
             )}
@@ -296,7 +319,7 @@ export function AppShell({
           <div className="brand-mark" style={{ marginBottom: 6 }}>
             <House size={19} strokeWidth={1.85} aria-hidden />
           </div>
-          {NAV_ITEMS.map(({ id, href, label, Icon, badge }) =>
+          {NAV_ITEMS.map(({ id, href, label, Icon }) =>
             id === "scan" ? (
               <Link key={id} href={href} className="rail-item scan-btn" aria-current={active === id ? "page" : undefined}>
                 <Icon size={20} strokeWidth={1.85} aria-hidden />
@@ -304,7 +327,11 @@ export function AppShell({
               </Link>
             ) : (
               <Link key={id} href={href} className={"rail-item" + (active === id ? " active" : "")} aria-current={active === id ? "page" : undefined}>
-                {badge ? <span className="rail-badge">{badge}</span> : null}
+                {badges[id] ? (
+                  <span className="rail-badge" aria-label={badges[id]!.label}>
+                    {badgeText(badges[id]!.count)}
+                  </span>
+                ) : null}
                 <Icon size={20} strokeWidth={1.85} aria-hidden />
                 <span>{label}</span>
               </Link>
@@ -381,7 +408,7 @@ export function AppShell({
 
         {/* Bottom bar: phone */}
         <nav className="bottom-nav only-phone" aria-label="ניווט ראשי">
-          {NAV_ITEMS.map(({ id, href, label, Icon, badge }) =>
+          {NAV_ITEMS.map(({ id, href, label, Icon }) =>
             id === "scan" ? (
               <Link key={id} href={href} className={"bnav-item" + (active === id ? " active" : "")} aria-current={active === id ? "page" : undefined}>
                 <span className="bnav-scan">
@@ -391,7 +418,11 @@ export function AppShell({
               </Link>
             ) : (
               <Link key={id} href={href} className={"bnav-item" + (active === id ? " active" : "")} aria-current={active === id ? "page" : undefined}>
-                {badge ? <span className="bnav-badge">{badge}</span> : null}
+                {badges[id] ? (
+                  <span className="bnav-badge" aria-label={badges[id]!.label}>
+                    {badgeText(badges[id]!.count)}
+                  </span>
+                ) : null}
                 <Icon size={20} strokeWidth={1.85} aria-hidden />
                 <span>{label}</span>
               </Link>
