@@ -8,15 +8,18 @@ import * as schema from "./schema";
 const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
 
 /**
- * On Vercel the filesystem is read-only except /tmp, so ./local.db cannot be opened there.
- * Without Turso, use a copy of the bundled local database in /tmp instead. Demo mode only
- * reads it (nobody can sign in without Google), and /tmp lives for the life of the instance.
+ * On Vercel the filesystem is read-only except /tmp, so a database file in the project cannot be
+ * opened there. Without Turso, use a copy in /tmp of the bundled demo database (./demo.db, built
+ * from the migrations during `pnpm build`, so Git builds include it) or, if that is missing, of
+ * ./local.db. Demo mode only reads it (nobody can sign in without Google), and /tmp lives for the
+ * life of the instance.
  */
 function localDatabaseUrl(): string {
   if (process.env.VERCEL && !process.env.TURSO_DATABASE_URL) {
     const target = "/tmp/stocking-local.db";
+    const source = ["./demo.db", "./local.db"].find((f) => existsSync(f));
     try {
-      if (!existsSync(target) && existsSync("./local.db")) copyFileSync("./local.db", target);
+      if (!existsSync(target) && source) copyFileSync(source, target);
       if (existsSync(target)) return "file:" + target;
     } catch (err) {
       console.warn("[stocking] could not prepare /tmp database copy", err);
