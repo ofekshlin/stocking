@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { hasPendingShare } from "@/lib/pending-share";
+import { afterAuthPath } from "@/lib/share-target";
 import {
   HouseholdError,
   acceptInvitation,
@@ -57,7 +59,7 @@ export async function createHouseholdAction(_prev: ActionState, formData: FormDa
     return { error: toMessage(err) };
   }
   revalidatePath("/", "layout");
-  redirect("/inventory");
+  redirect(afterAuthPath(await hasPendingShare(), "/inventory"));
 }
 
 export async function joinByCodeAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -68,7 +70,7 @@ export async function joinByCodeAction(_prev: ActionState, formData: FormData): 
     return { error: toMessage(err) };
   }
   revalidatePath("/", "layout");
-  redirect("/inventory");
+  redirect(afterAuthPath(await hasPendingShare(), "/inventory"));
 }
 
 export async function acceptInvitationAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -79,7 +81,7 @@ export async function acceptInvitationAction(_prev: ActionState, formData: FormD
     return { error: toMessage(err) };
   }
   revalidatePath("/", "layout");
-  redirect("/inventory");
+  redirect(afterAuthPath(await hasPendingShare(), "/inventory"));
 }
 
 export async function createInvitationAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -100,6 +102,7 @@ export async function switchHouseholdAction(formData: FormData) {
   const userId = await requireUserId();
   await switchHousehold(userId, String(formData.get("householdId") ?? ""));
   revalidatePath("/", "layout");
+  if (await hasPendingShare()) redirect("/receipts?shared=1");
 }
 
 export async function setRoleAction(formData: FormData) {

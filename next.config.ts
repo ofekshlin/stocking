@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    const noStore = [{ key: "Cache-Control", value: "no-store" }];
+    return [
+      { source: "/share", headers: [...noStore, { key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/receipts", headers: noStore },
+      { source: "/receipts/:path*", headers: noStore },
+    ];
+  },
   /* config options here */
   experimental: {
     // Receipt uploads (PDF / photos) up to 8MB (SHL-112).

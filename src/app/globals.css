@@ -158,6 +158,11 @@ a { color: inherit; text-decoration: none; }
   display: flex; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 14px;
   background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
 }
+@media (max-width: 900px) {
+  .install-banner { flex-wrap: wrap; }
+  .install-banner > .install-banner-text { flex-basis: calc(100% - 40px); }
+  .install-banner > .install-banner-install { margin-inline-start: auto; }
+}
 .offline-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 3px 8px; border-radius: 99px; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

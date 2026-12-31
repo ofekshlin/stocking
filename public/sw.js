@@ -1,8 +1,9 @@
 /* Stocking service worker: basic offline read cache (SHL-87).
    - Static assets (/_next/static, icons): cache-first.
    - Page navigations: network-first, falling back to the cached page, then /offline.
-   - Never caches API/auth responses. */
-const VERSION = "v1";
+   - Never caches API/auth responses.
+   - Never caches the share target or receipt pages (SHL-145): shared receipt links can contain access tokens. */
+const VERSION = "v2";
 const STATIC_CACHE = "stocking-static-" + VERSION;
 const PAGE_CACHE = "stocking-pages-" + VERSION;
 const PRECACHE = [
@@ -28,11 +29,31 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== STATIC_CACHE && k !== PAGE_CACHE).map((k) => caches.delete(k))),
-    ).then(() => self.clients.claim()),
+    caches.keys().then(async (keys) => {
+      await Promise.all(keys.filter((k) => k !== STATIC_CACHE && k !== PAGE_CACHE).map((k) => caches.delete(k)));
+      for (const name of keys.filter((k) => k === STATIC_CACHE || k === PAGE_CACHE)) {
+        const cache = await caches.open(name);
+        for (const req of await cache.keys()) {
+          if (isPrivatePath(new URL(req.url).pathname)) await cache.delete(req);
+        }
+      }
+    }).then(() => self.clients.claim()),
   );
 });
+
+function isPrivatePath(pathname) {
+  return pathname === "/share" || pathname.startsWith("/share/") || pathname === "/receipts" || pathname.startsWith("/receipts/");
+}
+
+async function networkOnlyPage(request) {
+  try {
+    return await fetch(request);
+  } catch (err) {
+    const offline = await caches.match("/offline");
+    if (offline) return offline;
+    throw err;
+  }
+}
 
 async function cacheFirst(request) {
   const cache = await caches.open(STATIC_CACHE);
@@ -43,14 +64,14 @@ async function cacheFirst(request) {
   return res;
 }
 
-async function networkFirstPage(request) {
+async function networkFirstPage(request, url) {
   const cache = await caches.open(PAGE_CACHE);
   try {
     const res = await fetch(request);
-    if (res.ok && !res.redirected) cache.put(request, res.clone());
+    if (res.ok && !res.redirected && !isPrivatePath(url.pathname)) cache.put(request, res.clone());
     return res;
   } catch (err) {
-    const hit = (await cache.match(request, { ignoreSearch: true })) || (await cache.match("/offline"));
+    const hit = (isPrivatePath(url.pathname) ? null : await cache.match(request, { ignoreSearch: true })) || (await cache.match("/offline"));
     if (hit) return hit;
     throw err;
   }
@@ -64,7 +85,11 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirstPage(request));
+    if (isPrivatePath(url.pathname)) {
+      event.respondWith(networkOnlyPage(request));
+      return;
+    }
+    event.respondWith(networkFirstPage(request, url));
     return;
   }
   if (

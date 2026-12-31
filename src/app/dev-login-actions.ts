@@ -27,5 +27,8 @@ export async function devSignInAction(formData: FormData) {
   if (devUser && which === "1" && !(await listUserHouseholds(devUser.id)).length) {
     await createHousehold(devUser.id, "הבית של הפיתוח");
   }
-  redirect(devUser && (await listUserHouseholds(devUser.id)).length ? "/inventory" : "/onboarding");
+  const { hasPendingShare } = await import("@/lib/pending-share");
+  const hasHousehold = Boolean(devUser && (await listUserHouseholds(devUser.id)).length);
+  if (hasHousehold && (await hasPendingShare())) redirect("/receipts?shared=1");
+  redirect(hasHousehold ? "/inventory" : "/onboarding");
 }
