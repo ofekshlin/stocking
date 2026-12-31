@@ -12,11 +12,9 @@ export interface ViewerInfo {
   alertCount: number;
   /** Unchecked shopping list items, shown on the shopping navigation badge. */
   shoppingCount: number;
-  /** Open tasks plus chores due within a week or overdue, shown on the household navigation badge. */
-  householdCount: number;
 }
 
-const Ctx = createContext<ViewerInfo>({ demo: true, householdName: "הבית של אופק", memberCount: 2, userName: "אופק שלינגר", role: "admin", alertCount: 0, shoppingCount: 0, householdCount: 0 });
+const Ctx = createContext<ViewerInfo>({ demo: true, householdName: "הבית של אופק", memberCount: 2, userName: "אופק שלינגר", role: "admin", alertCount: 0, shoppingCount: 0 });
 
 export function ViewerProvider({ value, children }: { value: ViewerInfo; children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

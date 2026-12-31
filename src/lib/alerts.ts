@@ -1,9 +1,9 @@
 // Notification center (SHL-134): alerts are computed from the household data
-// (expired / expiring batches, low stock, due chores, tasks and batteries), and each
+// (expired / expiring batches, low stock and batteries), and each
 // user can act on them: "זרקתי", "עדיין טוב", dismiss, add to the shopping list.
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
-import { alertStates, batteries, chores, notificationSettings, products, tasks, userPreferences } from "@/db/schema";
+import { alertStates, batteries, notificationSettings, products, userPreferences } from "@/db/schema";
 import { getInventory, listBatches } from "./stock";
 
 import { addDays, dayKey, daysUntil, expiryLabel, formatShortDate } from "./dates";
@@ -141,47 +141,7 @@ export async function computeAlerts(householdId: string, userId: string, opts: {
   }
 
   if (settings.householdAlerts) {
-    const choreRows = await db.select().from(chores).where(eq(chores.householdId, householdId));
-    for (const c of choreRows) {
-      if (!c.nextDueAt) continue;
-      const d = daysUntil(c.nextDueAt, now);
-      if (d > 1) continue;
-      const due = dayKey(c.nextDueAt);
-      out.push({
-        key: "chore:" + c.id + ":" + due,
-        kind: "chore",
-        title: c.title + (d < 0 ? " · באיחור" : d === 0 ? " · היום" : " · מחר"),
-        sub: "מטלה חוזרת" + (c.lastDoneAt ? " · בוצעה לאחרונה " + formatShortDate(c.lastDoneAt) : ""),
-        emoji: "🔁",
-        tone: d < 0 ? "danger" : "warn",
-        chip: "מטלות",
-        productId: null,
-        batchId: null,
-        quantity: null,
-        href: "/household",
-        hidden: false,
-      });
-    }
-    const taskRows = await db.select().from(tasks).where(and(eq(tasks.householdId, householdId), isNull(tasks.doneAt)));
-    for (const t of taskRows) {
-      if (!t.dueAt) continue;
-      const d = daysUntil(t.dueAt, now);
-      if (d > 1) continue;
-      out.push({
-        key: "task:" + t.id + ":" + dayKey(t.dueAt),
-        kind: "task",
-        title: t.title + (d < 0 ? " · עבר תאריך היעד" : d === 0 ? " · להיום" : " · למחר"),
-        sub: ["משימה", t.category].filter(Boolean).join(" · "),
-        emoji: "✅",
-        tone: d < 0 ? "danger" : "info",
-        chip: "משימות",
-        productId: null,
-        batchId: null,
-        quantity: null,
-        href: "/household",
-        hidden: false,
-      });
-    }
+    // Chore and task alerts are hidden for now (SHL-143); only battery alerts remain.
     const battRows = await db.select().from(batteries).where(eq(batteries.householdId, householdId));
     for (const b of battRows) {
       if (!b.replacedAt || !b.expectedLifeDays) continue;
