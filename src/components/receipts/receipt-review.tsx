@@ -27,6 +27,14 @@ export interface ReviewItem {
   included: boolean;
   bestBefore: string | null;
   locationId: string | null;
+  unitId: string | null;
+}
+
+export interface ReviewUnit {
+  id: string;
+  name: string;
+  /** Weight or volume unit (ק״ג, גרם, ליטר, מ״ל). */
+  measured: boolean;
 }
 
 export interface ReviewReceipt {
@@ -53,11 +61,13 @@ export function ReceiptReview({
   items,
   products,
   locations,
+  units,
   aiNotice,
 }: {
   receipt: ReviewReceipt;
   items: ReviewItem[];
-  products: { id: string; name: string }[];
+  products: { id: string; name: string; unitId: string | null }[];
+  units: ReviewUnit[];
   locations: { id: string; name: string }[];
   aiNotice: boolean;
 }) {
@@ -147,20 +157,41 @@ export function ReceiptReview({
                   defaultValue={item.rawName}
                   disabled={!editable}
                   aria-label="שם הפריט בקבלה"
-                  style={{ flex: "2 1 160px", minWidth: 0 }}
+                  style={{ flex: "1 1 160px", minWidth: 0 }}
                   onBlur={(e) => e.target.value.trim() !== item.rawName && update(item.id, { rawName: e.target.value })}
                 />
+                <div className="row-center" style={{ gap: 6, flexWrap: "nowrap", flex: "1 1 250px" }}>
                 <input
                   className="input"
                   type="number"
                   step="any"
                   min="0"
+                  key={item.quantity}
                   defaultValue={item.quantity}
                   disabled={!editable}
-                  aria-label="כמות"
-                  style={{ flex: "0 1 76px", width: 76 }}
+                  aria-label={"כמות של " + item.rawName}
+                  style={{ flex: "1 1 0", minWidth: 0, width: 76 }}
                   onBlur={(e) => Number(e.target.value) !== item.quantity && update(item.id, { quantity: e.target.value })}
                 />
+                <select
+                  className="input"
+                  value={item.unitId ?? ""}
+                  disabled={!editable}
+                  aria-label={"יחידת כמות של " + item.rawName}
+                  style={{ flex: "1.3 1 0", minWidth: 0, width: 92 }}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    const prevUnit = units.find((u) => u.id === item.unitId);
+                    const nextUnit = units.find((u) => u.id === next);
+                    const data: Record<string, string> = { unitId: next };
+                    // Switching from weight (e.g. 0.97 ק״ג) to a counted unit: start from 1, still editable.
+                    if (prevUnit?.measured && nextUnit && !nextUnit.measured) data.quantity = "1";
+                    update(item.id, data);
+                  }}
+                >
+                  <option value="">ללא יחידה</option>
+                  {units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                </select>
                 <input
                   className="input"
                   type="number"
@@ -168,10 +199,11 @@ export function ReceiptReview({
                   defaultValue={item.price ?? ""}
                   placeholder="₪"
                   disabled={!editable}
-                  aria-label="מחיר"
-                  style={{ flex: "0 1 80px", width: 80 }}
+                  aria-label={"מחיר של " + item.rawName}
+                  style={{ flex: "1 1 0", minWidth: 0, width: 80 }}
                   onBlur={(e) => (e.target.value === "" ? null : Number(e.target.value)) !== item.price && update(item.id, { price: e.target.value })}
                 />
+                </div>
               </div>
               <div className="row-center" style={{ gap: 6, flexWrap: "wrap" }}>
                 <select
@@ -180,7 +212,19 @@ export function ReceiptReview({
                   disabled={!editable}
                   aria-label="התאמה למוצר"
                   style={{ flex: "1 1 150px", minWidth: 0 }}
-                  onChange={(e) => update(item.id, { productId: e.target.value })}
+                  onChange={(e) => {
+                    const productId = e.target.value;
+                    const data: Record<string, string> = { productId };
+                    // A matched product with its own unit sets the line's unit (same default as when the receipt is read).
+                    const productUnit = products.find((p) => p.id === productId)?.unitId;
+                    if (productUnit && productUnit !== item.unitId && units.some((u) => u.id === productUnit)) {
+                      data.unitId = productUnit;
+                      const prevUnit = units.find((u) => u.id === item.unitId);
+                      const nextUnit = units.find((u) => u.id === productUnit);
+                      if (prevUnit?.measured && nextUnit && !nextUnit.measured) data.quantity = "1";
+                    }
+                    update(item.id, data);
+                  }}
                 >
                   <option value="">➕ מוצר חדש: {item.rawName}</option>
                   {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

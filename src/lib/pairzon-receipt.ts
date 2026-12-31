@@ -54,6 +54,8 @@ export function parsePairzonRuns(runs: PdfTextRun[]): ParsedReceipt {
       .filter((run) => inBand(run) && run.x >= QTY_MIN_X && run.x < QTY_MAX_X && /\d/.test(run.text))
       .sort((a, b) => Math.abs(a.y - anchor.y) - Math.abs(b.y - anchor.y))[0];
     const quantity = qtyRun ? Number(clean(qtyRun.text).replace(",", ".")) : 1;
+    // Weighed items print "ק"ג" under the weight in the quantity column (SHL-146).
+    const weighed = runs.some((run) => inBand(run) && run.x >= QTY_MIN_X && run.x < QTY_MAX_X && /^(?:ק"ג|ק״ג|קג|kg)$/i.test(clean(run.text).replace(/[״]/g, '"')));
 
     const nameParts = runs
       .filter((run) => inBand(run) && run.x >= NAME_MIN_X && run.x < NAME_MAX_X)
@@ -76,6 +78,7 @@ export function parsePairzonRuns(runs: PdfTextRun[]): ParsedReceipt {
       quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
       price: anchor.price,
       barcode,
+      unitHint: weighed ? "kg" : "unit",
     });
   }
 

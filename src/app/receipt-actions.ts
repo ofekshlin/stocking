@@ -138,6 +138,7 @@ export async function updateReceiptItemAction(fd: FormData) {
       included: fd.has("included") ? str(fd, "included") === "1" : undefined,
       bestBefore: nullable(fd, "bestBefore"),
       locationId: nullable(fd, "locationId"),
+      unitId: nullable(fd, "unitId"),
     });
     return "עודכן";
   });
@@ -169,7 +170,7 @@ export async function appendReceiptTextAction(fd: FormData) {
   return run(async (h) => {
     const parsed = parseReceiptText(str(fd, "text"));
     const lines = parsed.items.length ? parsed.items : [];
-    for (const i of lines) await addReceiptItem(h, str(fd, "receiptId"), i.name, i.quantity);
+    for (const i of lines) await addReceiptItem(h, str(fd, "receiptId"), i.name, i.quantity, i.unitHint ?? "unit");
     return lines.length ? "נוספו " + lines.length + " פריטים מהטקסט" : "לא זוהו פריטים בטקסט";
   });
 }

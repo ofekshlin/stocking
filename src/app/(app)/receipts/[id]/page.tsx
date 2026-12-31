@@ -4,7 +4,8 @@ import { AppShell } from "@/components/app-shell";
 import { ReceiptReview } from "@/components/receipts/receipt-review";
 import { getViewer } from "@/lib/viewer";
 import { getReceipt, ReceiptError } from "@/lib/receipts";
-import { listLocations, listProducts } from "@/lib/catalog";
+import { listLocations, listProducts, listUnits } from "@/lib/catalog";
+import { isMeasuredUnit } from "@/lib/receipt-units";
 
 export const metadata: Metadata = { title: "אישור קבלה" };
 
@@ -21,7 +22,7 @@ export default async function ReceiptReviewPage({ params, searchParams }: { para
     if (err instanceof ReceiptError) notFound();
     throw err;
   }
-  const [prods, locs] = await Promise.all([listProducts(hid), listLocations(hid)]);
+  const [prods, locs, unitRows] = await Promise.all([listProducts(hid), listLocations(hid), listUnits(hid)]);
   return (
     <AppShell title="אישור קבלה" subtitle="בדקו את הפריטים, התאימו אותם למוצרים ואשרו" showSearch={false}>
       <ReceiptReview
@@ -46,8 +47,10 @@ export default async function ReceiptReviewPage({ params, searchParams }: { para
           included: i.included,
           bestBefore: i.bestBefore,
           locationId: i.locationId,
+          unitId: i.unitId,
         }))}
-        products={prods.map((p) => ({ id: p.product.id, name: p.product.name }))}
+        products={prods.map((p) => ({ id: p.product.id, name: p.product.name, unitId: p.product.unitId }))}
+        units={unitRows.map((u) => ({ id: u.id, name: u.name, measured: isMeasuredUnit(u) }))}
         locations={locs.map((l) => ({ id: l.id, name: l.name }))}
         aiNotice={sp.ai === "1"}
       />

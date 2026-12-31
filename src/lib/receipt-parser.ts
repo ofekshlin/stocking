@@ -2,11 +2,17 @@
 // digital receipt (PDF text layer, HTML page or pasted text) into line items.
 // No AI is involved; image-only receipts need an AI provider (see receipt-providers.ts).
 
+import type { UnitHint } from "./receipt-units";
+
+export type { UnitHint };
+
 export interface ParsedReceiptItem {
   name: string;
   quantity: number;
   price: number | null;
   barcode: string | null;
+  /** "kg" when the line was sold by weight (e.g. 1.234 ק"ג), otherwise "unit" (SHL-146). */
+  unitHint?: UnitHint;
 }
 
 export interface ParsedReceipt {
@@ -130,9 +136,11 @@ export function parseReceiptLine(rawLine: string): ParsedReceiptItem | null {
   }
 
   let quantity: number | null = null;
+  let unitHint: UnitHint = "unit";
   const weight = /(\d+(?:\.\d+)?)\s*(?:ק"ג|ק״ג|קג|קילו|kg)(?=\s|$|\d)/i.exec(line);
   if (weight) {
     quantity = Number(weight[1]);
+    unitHint = "kg";
     line = line.replace(weight[0], " ");
     // Drop the "per kg" unit price: "12.90 לק"ג".
     line = line.replace(/\d+(?:\.\d+)?\s*(?:ל|\/)\s*(?:ק"ג|ק״ג|קג)/g, " ");
@@ -173,7 +181,7 @@ export function parseReceiptLine(rawLine: string): ParsedReceiptItem | null {
   const name = cleanName(line.replace(/\t/g, " "));
   if (!name || !/[\u0590-\u05FFa-z]/i.test(name) || name.length < 2) return null;
   if (price !== null && price < 0) return null; // discounts / refunds
-  return { name, quantity: quantity && quantity > 0 ? quantity : 1, price, barcode };
+  return { name, quantity: quantity && quantity > 0 ? quantity : 1, price, barcode, unitHint };
 }
 
 export function parseReceiptText(text: string): ParsedReceipt {
