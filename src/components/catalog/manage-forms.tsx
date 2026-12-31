@@ -4,11 +4,11 @@
 import { useActionState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { catalogManageAction, type StockActionResult } from "@/app/stock-actions";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 
 export function ManageForm({ children, className, resetOnSuccess = true }: { children: ReactNode; className?: string; resetOnSuccess?: boolean }) {
   const [state, action, pending] = useActionState<StockActionResult | null, FormData>(catalogManageAction, null);
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const ref = useRef<HTMLFormElement>(null);
   const last = useRef<StockActionResult | null>(null);
   useEffect(() => {

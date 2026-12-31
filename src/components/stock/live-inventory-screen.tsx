@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clock, ClipboardList, History, Minus, Package, Plus, Sparkles, Tags, TriangleAlert } from "lucide-react";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import { useSearch } from "@/components/app-shell";
 import { consumeAction, purchaseAction } from "@/app/stock-actions";
 import { expiryLabel } from "@/lib/dates";
@@ -98,7 +98,7 @@ export function LiveInventoryScreen({ items, locations }: { items: LiveItem[]; l
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
   const [groupBy, setGroupBy] = useState<"location" | "category">("location");
   const { query } = useSearch();
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
 
   const inStock = items.filter((i) => i.quantity > 0);
   const expiring = inStock.filter((i) => i.expiringSoon || i.expired);

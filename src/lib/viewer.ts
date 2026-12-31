@@ -3,25 +3,23 @@ import { redirect } from "next/navigation";
 import { auth } from "./auth";
 import { getActiveHousehold } from "./households";
 import { ensureHouseholdDefaults } from "./catalog";
+import { appAccessRedirect } from "./access";
 
-export type Viewer =
-  | { mode: "demo" }
-  | {
-      mode: "live";
-      userId: string;
-      userName: string;
-      household: { id: string; name: string; role: "admin" | "member" };
-    };
+export interface Viewer {
+  userId: string;
+  userName: string;
+  household: { id: string; name: string; role: "admin" | "member" };
+}
 
-/** Demo mode (sample data) when nobody is signed in; otherwise the signed-in user's active household. */
+/** The signed-in user's active household. Signed-out visitors are sent to /login; users without a household go to /onboarding. */
 export async function getViewer(): Promise<Viewer> {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { mode: "demo" };
-  const household = await getActiveHousehold(session.user.id);
-  if (!household) redirect("/onboarding");
+  const household = session ? await getActiveHousehold(session.user.id) : null;
+  const target = appAccessRedirect({ signedIn: Boolean(session), hasHousehold: Boolean(household) });
+  if (target) redirect(target);
+  if (!session || !household) redirect("/login");
   await ensureHouseholdDefaults(household.id);
   return {
-    mode: "live",
     userId: session.user.id,
     userName: session.user.name,
     household: { id: household.id, name: household.name, role: household.role },
@@ -29,16 +27,4 @@ export async function getViewer(): Promise<Viewer> {
 }
 
 /** For server actions: requires a signed-in user with an active household. */
-export async function requireLiveViewer(): Promise<Extract<Viewer, { mode: "live" }>> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
-  const household = await getActiveHousehold(session.user.id);
-  if (!household) redirect("/onboarding");
-  await ensureHouseholdDefaults(household.id);
-  return {
-    mode: "live",
-    userId: session.user.id,
-    userName: session.user.name,
-    household: { id: household.id, name: household.name, role: household.role },
-  };
-}
+export const requireLiveViewer = getViewer;

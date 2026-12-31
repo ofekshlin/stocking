@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
 import { cookRecipeAction } from "@/app/recipe-actions";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 
 /** Kitchen mode (SHL-125): large steps, keeps the screen awake, reads steps aloud. */
 export function CookMode({ recipeId, title, steps, ingredients, servings }: { recipeId: string; title: string; steps: string[]; ingredients: string[]; servings: number | null }) {
@@ -12,7 +12,7 @@ export function CookMode({ recipeId, title, steps, ingredients, servings }: { re
   const [awake, setAwake] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const lockRef = useRef<{ release: () => Promise<void> } | null>(null);
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [pending, start] = useTransition();
 
   useEffect(() => {

@@ -27,21 +27,6 @@ function Bars({ rows, color = "var(--primary)" }: { rows: { label: string; value
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="דוחות וחיסכון" subtitle="בזבוז, חיסכון והוצאות" showSearch={false}>
-        <div className="card col" style={{ gap: 8, background: "var(--primary-soft)" }}>
-          <div className="row-between">
-            <div className="fs13 fw7" style={{ color: "var(--primary-ink)" }}>חסכנו החודש</div>
-            <span className="chip ok">₪240</span>
-          </div>
-          <div className="fs12 sec">94% מהמוצרים נוצלו לפני תפוגה · רק פריט 1 נזרק</div>
-          <div className="prog-track"><div className="prog-fill" style={{ width: "94%" }} /></div>
-        </div>
-        <div className="fs12 muted">דוחות מלאים זמינים אחרי התחברות.</div>
-      </AppShell>
-    );
-  }
   const sp = await searchParams;
   const period: ReportPeriod = PERIODS.includes(sp.period as ReportPeriod) ? (sp.period as ReportPeriod) : "month";
   const hid = viewer.household.id;

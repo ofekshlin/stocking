@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
-import { ProductScreen } from "@/components/screens/product-screen";
 import { LiveProductScreen } from "@/components/stock/live-product-screen";
-import { SAMPLE_PRODUCTS } from "@/lib/sample-data";
 import { getViewer } from "@/lib/viewer";
 import { getPriceSummaries, getProduct, listLocations, listProductPrices, listStores, listUnits } from "@/lib/catalog";
 import { getInventory, listBatches, listMovements } from "@/lib/stock";
@@ -16,14 +14,6 @@ export const metadata: Metadata = { title: "פרטי מוצר" };
 export default async function ProductPage({ params }: PageProps<"/products/[id]">) {
   const { id } = await params;
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    const product = SAMPLE_PRODUCTS.find((p) => p.id === id);
-    return (
-      <AppShell title="פרטי מוצר" subtitle={"מלאי ← " + (product ? product.meta.split(" · ")[1] + " ← " + product.name : "מוצר")} showSearch={false}>
-        <ProductScreen id={id} />
-      </AppShell>
-    );
-  }
   const hid = viewer.household.id;
   const details = await getProduct(hid, id);
   if (!details) notFound();

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { ProductForm, type ProductFormValues } from "@/components/catalog/product-form";
 import { getViewer } from "@/lib/viewer";
@@ -26,7 +25,6 @@ async function loadOptions(hid: string) {
 
 export default async function NewProductPage({ searchParams }: PageProps<"/products/new">) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") redirect("/login");
   const sp = await searchParams;
   const options = await loadOptions(viewer.household.id);
   const name = typeof sp.name === "string" ? sp.name : "";

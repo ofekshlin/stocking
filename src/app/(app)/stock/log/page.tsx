@@ -11,16 +11,6 @@ export const metadata: Metadata = { title: "יומן תנועות מלאי" };
 
 export default async function StockLogPage({ searchParams }: PageProps<"/stock/log">) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="יומן תנועות מלאי" showSearch={false}>
-        <div className="card col" style={{ gap: 10, alignItems: "flex-start" }}>
-          <div className="fs13 sec">יומן התנועות זמין אחרי התחברות.</div>
-          <Link href="/login" className="btn btn-primary btn-sm">להתחברות</Link>
-        </div>
-      </AppShell>
-    );
-  }
   const sp = await searchParams;
   const productId = typeof sp.product === "string" ? sp.product : undefined;
   const movements = (await listMovements(viewer.household.id, { productId, limit: 200 })).map(toLiveMovement);

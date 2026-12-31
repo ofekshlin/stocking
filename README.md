@@ -18,7 +18,7 @@ pnpm db:migrate              # creates/updates ./local.db (or Turso when configu
 pnpm dev
 ```
 
-Open http://localhost:3000 — the app redirects to `/inventory`. Until Google sign-in is configured the main screens run in demo mode with sample data.
+Open http://localhost:3000. Signed-out visitors are redirected to `/login`; after signing in, the app opens `/inventory`. There is no demo mode: every app screen requires signing in and shows the active household's data.
 
 ## Scripts
 
@@ -47,7 +47,7 @@ MIT
 
 ## Catalog, stock and shopping (milestones 4, 5, 7)
 
-When signed in, the inventory, product, catalog, stock count, movement log, scan and shopping screens read and write the active household's data. Signed-out visitors still see the demo screens with sample data.
+The inventory, product, catalog, stock count, movement log, scan and shopping screens read and write the active household's data. Signed-out visitors are redirected to `/login`.
 
 - **Catalog** (`/catalog`): products (with image upload, gallery, image URL or emoji), locations, categories, units and conversions, parent products, stores and prices, and quick add of basics and spices.
 - **Stock**: batches with expiry ("best before" or "expires"), opening with days-after-opening, moving between locations, stock count, freeze/thaw, and a movement log (`/stock/log`) with undo.

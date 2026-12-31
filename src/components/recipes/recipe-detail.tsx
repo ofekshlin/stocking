@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ChefHat, Pencil, ShoppingCart, Trash2 } from "lucide-react";
 import { addMissingAction, cookRecipeAction, deleteRecipeAction } from "@/app/recipe-actions";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import type { RecipeView } from "@/lib/recipes";
 
 const STATUS: Record<string, { label: string; tone: string }> = {
@@ -16,7 +16,7 @@ const STATUS: Record<string, { label: string; tone: string }> = {
 const KASHRUT: Record<string, string> = { meat: "בשרי", dairy: "חלבי", pareve: "פרווה" };
 
 export function RecipeDetail({ r, conflict }: { r: RecipeView; conflict: string | null }) {
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [pending, start] = useTransition();
   const [servings, setServings] = useState<number>(r.servings ?? 1);
   const factor = r.servings ? servings / r.servings : 1;

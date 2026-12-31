@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { CountScreen } from "@/components/stock/count-screen";
 import { getViewer } from "@/lib/viewer";
@@ -11,16 +10,6 @@ export const metadata: Metadata = { title: "ספירת מלאי" };
 
 export default async function CountPage({ searchParams }: PageProps<"/stock/count">) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="ספירת מלאי" showSearch={false}>
-        <div className="card col" style={{ gap: 10, alignItems: "flex-start" }}>
-          <div className="fs13 sec">ספירת מלאי זמינה אחרי התחברות.</div>
-          <Link href="/login" className="btn btn-primary btn-sm">להתחברות</Link>
-        </div>
-      </AppShell>
-    );
-  }
   const sp = await searchParams;
   const hid = viewer.household.id;
   const [items, locations] = await Promise.all([getInventory(hid), listLocations(hid)]);

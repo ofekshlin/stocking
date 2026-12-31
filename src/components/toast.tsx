@@ -1,9 +1,9 @@
 "use client";
 
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 
 export function Toast() {
-  const { toast, dismissToast } = useDemoStore();
+  const { toast, dismissToast } = useToast();
   if (!toast) return null;
   return (
     <div className="toast" role="status" aria-live="polite" key={toast.id}>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Archive } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { NotionImport } from "@/components/data/notion-import";
@@ -9,13 +8,6 @@ export const metadata: Metadata = { title: "נתונים: ייבוא, גיבוי
 
 export default async function DataPage() {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="נתונים" subtitle="ייבוא, גיבוי וייצוא" showSearch={false}>
-        <div className="card fs12 muted">ייבוא, גיבוי וייצוא זמינים אחרי התחברות. <Link href="/login" style={{ color: "var(--primary-ink)" }}>התחברות</Link></div>
-      </AppShell>
-    );
-  }
   return (
     <AppShell title="נתונים" subtitle={viewer.household.name + " · ייבוא מ־Notion, גיבוי וייצוא"} showSearch={false}>
       <div className="wide-split">

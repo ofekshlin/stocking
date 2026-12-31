@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ArrowLeftRight, Minus, PackageOpen, Pencil, Plus, ShoppingCart, Snowflake, Trash2, Undo2 } from "lucide-react";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import {
   addPriceAction,
   consumeAction,
@@ -151,7 +151,7 @@ export function LiveProductScreen(props: {
 }) {
   const { product, item, batches, movements, locations, units, stores, prices, priceSummary, siblings } = props;
   const { run, pending } = useStockAction();
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [shopPending, startShop] = useTransition();
   const close = () => setDialog(null);

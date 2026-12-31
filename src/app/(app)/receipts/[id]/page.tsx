@@ -11,7 +11,6 @@ export const metadata: Metadata = { title: "אישור קבלה" };
 
 export default async function ReceiptReviewPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") notFound();
   const { id } = await params;
   const sp = await searchParams;
   const hid = viewer.household.id;

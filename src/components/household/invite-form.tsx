@@ -2,11 +2,11 @@
 
 import { useActionState } from "react";
 import { createInvitationAction, type ActionState } from "@/app/household-actions";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 
 export function InviteForm({ householdId }: { householdId: string }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(createInvitationAction, {});
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   return (
     <form action={action} className="col" style={{ gap: 8 }}>
       <input type="hidden" name="householdId" value={householdId} />
