@@ -63,7 +63,6 @@ export function ShoppingScreen() {
     <div className="card col not-phone-flex" style={{ gap: 10 }}>
       <div className="card-title"><span>סיכום קנייה</span><span className="chip ok">{collected} / {total} נאספו</span></div>
       <div className="prog-track"><div className="prog-fill" style={{ width: Math.round((collected / total) * 100) + "%" }} /></div>
-      <div className="row-between fs13"><span className="sec">הערכת עלות (לפי היסטוריה)</span><span className="fw7">~₪164</span></div>
       <div className="row-between fs13"><span className="sec">סופר מועדף</span><span className="fw6">יוחננוף</span></div>
       <div className="divider" />
       <div className="fs12 sec">בסיום הקנייה כל הפריטים שסומנו יעברו אוטומטית למלאי לפי מיקום ברירת מחדל ותוקף קטגוריה.</div>

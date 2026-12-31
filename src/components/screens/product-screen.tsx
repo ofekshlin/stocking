@@ -42,8 +42,8 @@ export function ProductScreen({ id }: { id: string }) {
           </div>
         </div>
         <div style={{ background: "var(--surface-subtle)", borderRadius: 12, padding: "9px 11px" }}>
-          <div className="fs11 muted">חנות ומחיר אחרון</div>
-          <div className="fw7" style={{ fontSize: 16, marginTop: 2 }}>{isMilk ? "₪6.90 · יוחננוף" : "—"}</div>
+          <div className="fs11 muted">חנות אחרונה</div>
+          <div className="fw7" style={{ fontSize: 16, marginTop: 2 }}>{isMilk ? "יוחננוף" : "—"}</div>
         </div>
         <div style={{ background: "var(--surface-subtle)", borderRadius: 12, padding: "9px 11px" }}>
           <div className="fs11 muted">תוקף אחרי פתיחה</div>
@@ -76,7 +76,7 @@ export function ProductScreen({ id }: { id: string }) {
           <div className="list-row">
             <div style={{ flex: 1 }}>
               <div className="row-center" style={{ gap: 6 }}><span className="fw6 fs13">קרטון #2 · 1 ליטר</span><span className="chip neutral">סגור</span></div>
-              <div className="fs11 sec" style={{ marginTop: 2 }}>נקנה ב־20.12 (יוחננוף · ₪6.90) · עדיף לפני 02.01</div>
+              <div className="fs11 sec" style={{ marginTop: 2 }}>נקנה ב־20.12 (יוחננוף) · עדיף לפני 02.01</div>
             </div>
             <span className="chip ok">בעוד 10 ימים</span>
           </div>
@@ -95,7 +95,7 @@ export function ProductScreen({ id }: { id: string }) {
 
   const history = (
     <div className="card col not-phone-flex" style={{ gap: 9 }}>
-      <div className="card-title"><span>יומן תנועות ומחירים</span><span className="fs12" style={{ color: "var(--primary-ink)" }}>{isMilk ? "ממוצע ₪7.10" : ""}</span></div>
+      <div className="card-title"><span>יומן תנועות</span></div>
       {isMilk ? (
         <>
           <div className="list-row" style={{ padding: "8px 11px" }}>
@@ -103,7 +103,7 @@ export function ProductScreen({ id }: { id: string }) {
             <button type="button" className="chip neutral" onClick={() => showToast("הפעולה בוטלה (הדגמה)")}>בטל</button>
           </div>
           <div className="list-row" style={{ padding: "8px 11px" }}>
-            <div style={{ flex: 1 }}><div className="fs13 fw6">קנייה +2 קרטונים (חשבונית יוחננוף)</div><div className="fs11 muted">20.12 · ₪6.90 ליח׳</div></div>
+            <div style={{ flex: 1 }}><div className="fs13 fw6">קנייה +2 קרטונים (חשבונית יוחננוף)</div><div className="fs11 muted">20.12</div></div>
             <span className="chip ok">+2</span>
           </div>
           <div className="list-row not-phone" style={{ padding: "8px 11px" }}>

@@ -145,7 +145,7 @@ export function SettingsScreen() {
       </div>
       <div className="list-row" style={{ padding: "9px 11px" }}>
         <div className="kpi-icon" style={{ background: "var(--surface-subtle)", color: "var(--text-secondary)" }}><Shield size={16} strokeWidth={1.85} aria-hidden /></div>
-        <div style={{ flex: 1 }}><div className="fs13 fw6">גיבוי וייצוא נתונים (JSON / CSV)</div><div className="fs11 muted">ייצוא מלא של המלאי, המתכונים וההוצאות</div></div>
+        <div style={{ flex: 1 }}><div className="fs13 fw6">גיבוי וייצוא נתונים (JSON / CSV)</div><div className="fs11 muted">ייצוא מלא של המלאי והמתכונים</div></div>
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => showToast("ייצוא נתונים יתווסף בהמשך")}>ייצא</button>
       </div>
     </div>

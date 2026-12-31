@@ -18,7 +18,7 @@ import {
   updateShoppingItemAction,
   type ShoppingActionResult,
 } from "@/app/shopping-actions";
-import { formatPrice, formatQty } from "@/lib/format";
+import { formatQty } from "@/lib/format";
 import { Sheet } from "@/components/stock/sheet";
 
 export interface LiveList {
@@ -71,7 +71,7 @@ export function LiveShoppingScreen({
   lists: LiveList[];
   activeListId: string;
   items: LiveShoppingItem[];
-  estimate: { total: number; storeName: string | null };
+  estimate: { storeName: string | null };
 }) {
   const router = useRouter();
   const { showToast } = useDemoStore();
@@ -240,7 +240,6 @@ export function LiveShoppingScreen({
         <div className="card col not-phone-flex" style={{ gap: 10 }}>
           <div className="card-title"><span>סיכום קנייה</span><span className="chip ok">{collected} / {total} נאספו</span></div>
           <div className="prog-track"><div className="prog-fill" style={{ width: (total ? Math.round((collected / total) * 100) : 0) + "%" }} /></div>
-          <div className="row-between fs13"><span className="sec">הערכת עלות (לפי היסטוריה)</span><span className="fw7">{estimate.total ? "~" + formatPrice(estimate.total) : "—"}</span></div>
           <div className="row-between fs13"><span className="sec">סופר מועדף</span><span className="fw6">{estimate.storeName ?? "—"}</span></div>
           <div className="divider" />
           <div className="fs12 sec">בסיום הקנייה כל הפריטים שסומנו יעברו אוטומטית למלאי לפי מיקום ברירת מחדל ותוקף קטגוריה.</div>

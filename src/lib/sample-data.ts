@@ -270,7 +270,7 @@ export const SAMPLE_SHOPPING: SampleShoppingDept[] = [
     items: [
       { id: "s-eggs", name: "ביצים L (תבנית 12)", meta: "תבנית 1 · נותרו 4 במלאי (מינ׳ 6)", chip: { text: "מלאי נמוך", tone: "warn" } },
       { id: "s-milk", name: "חלב תנובה 3%", meta: "2 קרטונים · עומד לפוג בעוד יומיים", chip: { text: "תפוגה", tone: "danger" } },
-      { id: "s-cottage", name: "קוטג׳ 5%", meta: "2 גביעים · מחיר אחרון ₪6.20", chip: { text: "ידני", tone: "neutral" }, hideOnPhone: true },
+      { id: "s-cottage", name: "קוטג׳ 5%", meta: "2 גביעים", chip: { text: "ידני", tone: "neutral" }, hideOnPhone: true },
     ],
   },
   {

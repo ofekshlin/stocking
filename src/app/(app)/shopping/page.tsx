@@ -43,7 +43,7 @@ export default async function ShoppingPage({ searchParams }: PageProps<"/shoppin
           department: i.department,
           emoji: i.emoji,
         }))}
-        estimate={estimate}
+        estimate={{ storeName: estimate.storeName }}
       />
     </AppShell>
   );

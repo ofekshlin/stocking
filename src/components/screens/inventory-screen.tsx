@@ -170,8 +170,8 @@ export function InventoryScreen() {
           </div>
           <div className="card col" style={{ gap: 8, background: "var(--primary-soft)", borderColor: "color-mix(in srgb, var(--primary) 20%, transparent)" }}>
             <div className="row-between">
-              <div className="fs13 fw7 row-center" style={{ color: "var(--primary-ink)" }}><Sparkles size={15} strokeWidth={1.85} aria-hidden /> חסכנו החודש</div>
-              <span className="chip ok">₪240</span>
+              <div className="fs13 fw7 row-center" style={{ color: "var(--primary-ink)" }}><Sparkles size={15} strokeWidth={1.85} aria-hidden /> ניצול המלאי החודש</div>
+              <span className="chip ok">94%</span>
             </div>
             <div className="fs12 sec">94% מהמוצרים נוצלו לפני תפוגה · רק פריט 1 נזרק</div>
             <div className="prog-track"><div className="prog-fill" style={{ width: "94%" }} /></div>

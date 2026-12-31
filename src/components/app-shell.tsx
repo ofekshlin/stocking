@@ -293,7 +293,7 @@ export function AppShell({
             </Link>
             <Link href="/reports" className="nav-item">
               <BarChart3 size={17} strokeWidth={1.85} aria-hidden />
-              <span>דוחות וחיסכון</span>
+              <span>דוחות</span>
             </Link>
             <Link href="/settings" className={"nav-item" + (active === "settings" ? " active" : "")} aria-current={active === "settings" ? "page" : undefined}>
               <Settings size={17} strokeWidth={1.85} aria-hidden />

@@ -60,7 +60,7 @@ export default async function EditProductPage({ params }: PageProps<"/products/[
     <AppShell title="עריכת מוצר" subtitle={"קטלוג ← " + p.name} showSearch={false}>
       <ProductForm values={values} {...options} />
       <div className="card row-between" style={{ marginTop: 12 }}>
-        <div><div className="fs13 fw6">מחיקת המוצר</div><div className="fs11 muted">מוחק גם את המלאי, התנועות והמחירים של המוצר.</div></div>
+        <div><div className="fs13 fw6">מחיקת המוצר</div><div className="fs11 muted">מוחק גם את המלאי והתנועות של המוצר.</div></div>
         <DeleteProductButton id={p.id} />
       </div>
     </AppShell>

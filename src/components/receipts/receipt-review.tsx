@@ -21,7 +21,6 @@ export interface ReviewItem {
   rawName: string;
   barcode: string | null;
   quantity: number;
-  price: number | null;
   productId: string | null;
   kind: "food" | "household";
   included: boolean;
@@ -42,7 +41,6 @@ export interface ReviewReceipt {
   status: string;
   storeName: string | null;
   purchasedOn: string | null;
-  total: number | null;
   extraction: string;
   source: string;
   sourceUrl: string | null;
@@ -131,7 +129,6 @@ export function ReceiptReview({
         <div className="row-center" style={{ gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
           <label className="field" style={{ flex: "1 1 160px" }}>חנות<input className="input" name="storeName" defaultValue={receipt.storeName ?? ""} disabled={!editable} /></label>
           <label className="field" style={{ flex: "1 1 140px" }}>תאריך קנייה<DateField name="purchasedOn" defaultValue={receipt.purchasedOn ?? ""} disabled={!editable} /></label>
-          {receipt.total !== null ? <div className="fs12 sec">סה״כ בקבלה: ₪{receipt.total}</div> : null}
           {editable ? <button type="submit" className="btn btn-secondary btn-sm" disabled={pending}>שמירה</button> : null}
         </div>
         {receipt.sourceUrl ? <div className="fs11 muted" dir="ltr" style={{ overflowWrap: "anywhere" }}>{receipt.sourceUrl}</div> : null}
@@ -192,17 +189,6 @@ export function ReceiptReview({
                   <option value="">ללא יחידה</option>
                   {units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
                 </select>
-                <input
-                  className="input"
-                  type="number"
-                  step="any"
-                  defaultValue={item.price ?? ""}
-                  placeholder="₪"
-                  disabled={!editable}
-                  aria-label={"מחיר של " + item.rawName}
-                  style={{ flex: "1 1 0", minWidth: 0, width: 80 }}
-                  onBlur={(e) => (e.target.value === "" ? null : Number(e.target.value)) !== item.price && update(item.id, { price: e.target.value })}
-                />
                 </div>
               </div>
               <div className="row-center" style={{ gap: 6, flexWrap: "wrap" }}>

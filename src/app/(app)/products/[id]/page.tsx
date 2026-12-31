@@ -5,7 +5,7 @@ import { ProductScreen } from "@/components/screens/product-screen";
 import { LiveProductScreen } from "@/components/stock/live-product-screen";
 import { SAMPLE_PRODUCTS } from "@/lib/sample-data";
 import { getViewer } from "@/lib/viewer";
-import { getPriceSummaries, getProduct, listLocations, listProductPrices, listStores, listUnits } from "@/lib/catalog";
+import { getProduct, listLocations, listStores, listUnits } from "@/lib/catalog";
 import { getInventory, listBatches, listMovements } from "@/lib/stock";
 import { toLiveBatch, toLiveItem, toLiveMovement } from "@/lib/inventory-view";
 import { customValuesFor } from "@/lib/home-management";
@@ -27,15 +27,13 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
   const hid = viewer.household.id;
   const details = await getProduct(hid, id);
   if (!details) notFound();
-  const [inventory, batches, movements, locations, units, stores, prices, summaries, customFields] = await Promise.all([
+  const [inventory, batches, movements, locations, units, stores, customFields] = await Promise.all([
     getInventory(hid),
     listBatches(hid, id),
     listMovements(hid, { productId: id, limit: 50 }),
     listLocations(hid),
     listUnits(hid),
     listStores(hid),
-    listProductPrices(hid, id),
-    getPriceSummaries(hid, [id]),
     customValuesFor(hid, "product", id),
   ]);
   const item = inventory.find((i) => i.id === id);
@@ -44,7 +42,6 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
   const siblings = p.parentProductId
     ? inventory.filter((i) => i.parentId === p.parentProductId).map((i) => ({ id: i.id, name: i.name, quantity: i.quantity }))
     : [];
-  const summary = summaries.get(id);
   return (
     <AppShell title="פרטי מוצר" subtitle={"מלאי ← " + (details.locationName ?? "ללא מיקום") + " ← " + p.name} showSearch={false}>
       <LiveProductScreen
@@ -77,8 +74,6 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
         locations={locations.map((l) => ({ id: l.id, name: l.name, emoji: l.emoji, isFreezer: l.isFreezer }))}
         units={units.map((u) => ({ id: u.id, name: u.name }))}
         stores={stores.map((s) => ({ id: s.id, name: s.name }))}
-        prices={prices.map((r) => ({ id: r.id, price: r.price, quantity: r.quantity, purchasedAt: r.purchasedAt.toISOString(), storeName: r.storeName }))}
-        priceSummary={{ lastPrice: summary?.lastPrice ?? null, lastStoreName: summary?.lastStoreName ?? null, averagePrice: summary?.averagePrice ?? null }}
         siblings={siblings}
       />
       {customFields.length ? (
