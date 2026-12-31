@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FileUp, Link as LinkIcon, Receipt } from "lucide-react";
 import { linkReceiptAction, uploadReceiptAction, type ReceiptActionResult } from "@/app/receipt-actions";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import { FileField } from "@/components/ui/file-field";
 import { formatIsraeliInput } from "@/lib/dates";
 import { clearPendingShareAction, chooseShareHouseholdAction } from "@/app/share-actions";
@@ -67,7 +67,7 @@ export function ReceiptsHome({
 }) {
   const [tab, setTab] = useState<"upload" | "link">(initialTab);
   const router = useRouter();
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [uploadState, uploadAction, uploading] = useActionState<ReceiptActionResult | null, FormData>(uploadReceiptAction, null);
   const [linkState, linkAction, linking] = useActionState<ReceiptActionResult | null, FormData>(linkReceiptAction, null);
   const sharedUrls = shared && !shared.expired ? shared.urls : [];

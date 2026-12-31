@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Mic, Plus, ShoppingCart, Sparkles, Trash2 } from "lucide-react";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import { useSearch } from "@/components/app-shell";
 import {
   addShoppingItemAction,
@@ -74,7 +74,7 @@ export function LiveShoppingScreen({
   estimate: { total: number; storeName: string | null };
 }) {
   const router = useRouter();
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const { query } = useSearch();
   const [pending, start] = useTransition();
   const [shoppingMode, setShoppingMode] = useState(false);

@@ -3,7 +3,7 @@
    - Page navigations: network-first, falling back to the cached page, then /offline.
    - Never caches API/auth responses.
    - Never caches the share target or receipt pages (SHL-145): shared receipt links can contain access tokens. */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = "stocking-static-" + VERSION;
 const PAGE_CACHE = "stocking-pages-" + VERSION;
 const PRECACHE = [

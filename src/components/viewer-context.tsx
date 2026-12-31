@@ -3,7 +3,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 export interface ViewerInfo {
-  demo: boolean;
   householdName: string;
   memberCount: number;
   userName: string;
@@ -14,7 +13,7 @@ export interface ViewerInfo {
   shoppingCount: number;
 }
 
-const Ctx = createContext<ViewerInfo>({ demo: true, householdName: "הבית של אופק", memberCount: 2, userName: "אופק שלינגר", role: "admin", alertCount: 0, shoppingCount: 0 });
+const Ctx = createContext<ViewerInfo>({ householdName: "", memberCount: 0, userName: "", role: "member", alertCount: 0, shoppingCount: 0 });
 
 export function ViewerProvider({ value, children }: { value: ViewerInfo; children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

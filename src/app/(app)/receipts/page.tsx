@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { ReceiptsHome } from "@/components/receipts/receipts-home";
 import { getViewer } from "@/lib/viewer";
@@ -16,38 +15,6 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const shared = sp.shared === "1";
   const pending = shared ? await readPendingShare() : null;
-
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="קבלות וחשבוניות" showSearch={false}>
-        <div className="card col" style={{ gap: 10, alignItems: "flex-start" }}>
-          {shared ? (
-            pending ? (
-              <>
-                <div className="fw7">{pending.urls.length ? "קיבלנו את הקישור ששיתפת" : "לא נמצא קישור במה ששותף"}</div>
-                <div className="fs13 sec">
-                  {pending.urls.length
-                    ? "כדי לקרוא את החשבונית צריך להתחבר ולבחור בית. הקישור יישמר עד 15 דקות, ואחרי ההתחברות תחזרו לכאן."
-                    : "אפשר להתחבר ולהדביק את הקישור לחשבונית בלשונית ״קבלה מקישור״."}
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="fw7">הקישור המשותף כבר לא זמין</div>
-                <div className="fs13 sec">ייתכן שעברו יותר מ־15 דקות או שהשיתוף כבר נוצל. אפשר לשתף שוב או להדביק את הקישור אחרי ההתחברות.</div>
-              </>
-            )
-          ) : (
-            <>
-              <div className="fw7">קריאת קבלות</div>
-              <div className="fs13 sec">צריך להתחבר ולבחור בית כדי להעלות קבלות.</div>
-            </>
-          )}
-          <Link href="/login" className="btn btn-primary btn-sm">להתחברות</Link>
-        </div>
-      </AppShell>
-    );
-  }
   const list = await listReceipts(viewer.household.id);
   const summaries = await Promise.all(
     list.map(async (r) => ({

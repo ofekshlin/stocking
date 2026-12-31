@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { Plus, ShoppingCart, Sparkles, Upload } from "lucide-react";
 import { useSearch } from "@/components/app-shell";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import { addMissingAction, addWeekMissingAction, saveFoodPreferencesAction, setMealAction } from "@/app/recipe-actions";
 import type { FoodPreferences, RecipeView } from "@/lib/recipes";
 
@@ -37,7 +37,7 @@ function matchTone(p: number) {
 }
 
 export function RecipeCard({ r, conflict }: { r: RecipeView; conflict?: string | null }) {
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [pending, start] = useTransition();
   const addMissing = () => {
     const fd = new FormData();
@@ -101,7 +101,7 @@ export function LiveRecipesScreen({
   const [filter, setFilter] = useState(0);
   const [showPrefs, setShowPrefs] = useState(false);
   const { query } = useSearch();
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [pending, start] = useTransition();
 
   const filters = ["עדיפות לתפוגה קרובה", "יש הכל בבית", "עד 30 דק׳", "צמחוני / טבעוני"];

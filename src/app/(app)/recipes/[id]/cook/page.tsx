@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { CookMode } from "@/components/recipes/cook-mode";
 import { getViewer } from "@/lib/viewer";
@@ -9,7 +9,6 @@ export const metadata: Metadata = { title: "מצב מטבח" };
 
 export default async function CookPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") redirect("/recipes");
   const { id } = await params;
   const sp = await searchParams;
   let r: Awaited<ReturnType<typeof getRecipe>>;

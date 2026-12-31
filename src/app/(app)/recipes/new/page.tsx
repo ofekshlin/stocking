@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { RecipeForm } from "@/components/recipes/recipe-form";
 import { getViewer } from "@/lib/viewer";
@@ -10,7 +9,6 @@ export const metadata: Metadata = { title: "מתכון חדש" };
 
 export default async function NewRecipePage() {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") redirect("/login");
   const [prods, units] = await Promise.all([listProducts(viewer.household.id), listUnits(viewer.household.id)]);
   return (
     <AppShell title="מתכון חדש" showSearch={false}>

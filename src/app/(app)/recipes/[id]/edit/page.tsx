@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { RecipeForm } from "@/components/recipes/recipe-form";
 import { getViewer } from "@/lib/viewer";
@@ -10,7 +10,6 @@ export const metadata: Metadata = { title: "עריכת מתכון" };
 
 export default async function EditRecipePage({ params }: { params: Promise<{ id: string }> }) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") redirect("/recipes");
   const { id } = await params;
   const hid = viewer.household.id;
   let r!: Awaited<ReturnType<typeof getRecipe>>;

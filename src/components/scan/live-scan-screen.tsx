@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Check, ChevronLeft, Link as LinkIcon, Mic, Plus, Receipt, ScanLine, Upload } from "lucide-react";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import { lookupBarcodeAction, type BarcodeLookupResult } from "@/app/barcode-actions";
 import { consumeAction, purchaseAction } from "@/app/stock-actions";
 import { useStockAction } from "@/components/stock/use-stock-action";
@@ -40,7 +40,7 @@ export function LiveScanScreen() {
   const [cameraMsg, setCameraMsg] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const { run, pending } = useStockAction();
   const router = useRouter();
 

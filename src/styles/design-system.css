@@ -293,17 +293,6 @@ html, body {
   box-shadow: var(--shadow-sm);
 }
 
-.sample-tag {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  white-space: nowrap;
-}
-
 .topbar-actions {
   display: flex;
   align-items: center;

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { CatalogNav } from "@/components/catalog/catalog-nav";
 import { ManageForm, OpButton } from "@/components/catalog/manage-forms";
@@ -9,21 +8,8 @@ import { formatNumber } from "@/lib/format";
 
 export const metadata: Metadata = { title: "יחידות מידה והמרות" };
 
-function DemoCatalogNotice() {
-  return (
-    <div className="card col" style={{ gap: 10, alignItems: "flex-start" }}>
-      <div className="fw7">הקטלוג נשמר במסד הנתונים של הבית</div>
-      <div className="fs13 sec">במצב הדגמה מוצגים נתוני דוגמה בלבד. כדי לנהל מיקומים, מוצרים, יחידות וחנויות צריך להתחבר ולבחור בית.</div>
-      <Link href="/login" className="btn btn-primary btn-sm">להתחברות</Link>
-    </div>
-  );
-}
-
 export default async function UnitsPage() {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return <AppShell title="יחידות מידה והמרות" showSearch={false}><DemoCatalogNotice /></AppShell>;
-  }
   const hid = viewer.household.id;
   const [units, conversions, prods] = await Promise.all([listUnits(hid), listConversions(hid), listProducts(hid)]);
   const unitName = (id: string) => units.find((u) => u.id === id)?.name ?? "?";
