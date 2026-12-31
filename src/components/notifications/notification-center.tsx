@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { Bell, BellOff, BellRing, Check, Eye, EyeOff, ShoppingCart, Trash2, X } from "lucide-react";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import * as A from "@/app/notification-actions";
 import type { Alert, NotificationSettings } from "@/lib/alerts";
 
@@ -19,7 +19,7 @@ function urlBase64ToUint8Array(base64: string) {
 type PushState = "loading" | "unsupported" | "unconfigured" | "denied" | "off" | "on" | "ios-install";
 
 function PushSettings({ pushConfigured, settings, deviceCount }: { pushConfigured: boolean; settings: NotificationSettings; deviceCount: number }) {
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [state, setState] = useState<PushState>("loading");
   const [busy, setBusy] = useState(false);
   const [devices, setDevices] = useState(deviceCount);
@@ -131,7 +131,7 @@ function PushSettings({ pushConfigured, settings, deviceCount }: { pushConfigure
 }
 
 function PushPrefsForm({ settings }: { settings: NotificationSettings }) {
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [pending, start] = useTransition();
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -177,7 +177,7 @@ export function NotificationCenter({
   pushConfigured: boolean;
   deviceCount: number;
 }) {
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [pending, start] = useTransition();
   const [filter, setFilter] = useState<"all" | "expiry" | "low" | "home">("all");
 

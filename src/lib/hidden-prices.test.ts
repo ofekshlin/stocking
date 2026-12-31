@@ -3,11 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { DemoStoreProvider } from "@/components/demo-store";
-import { ProductScreen } from "@/components/screens/product-screen";
+import { ToastProvider } from "@/components/toast-store";
 import { CatalogNav } from "@/components/catalog/catalog-nav";
 import { ReceiptReview } from "@/components/receipts/receipt-review";
-import { SAMPLE_PRODUCTS } from "./sample-data";
 
 vi.mock("@/app/receipt-actions", () => ({
   addReceiptItemAction: vi.fn(),
@@ -34,17 +32,8 @@ describe("hidden prices (SHL-147)", () => {
     const screens = [
       ...files("src/components"),
       ...files("src/app").filter((f) => f.endsWith(".tsx")),
-      "src/lib/sample-data.ts",
     ];
     expect(screens.filter((f) => PRICE_TEXT.test(readFileSync(f, "utf8")))).toEqual([]);
-  });
-
-  it("renders demo products without prices", () => {
-    for (const p of SAMPLE_PRODUCTS) {
-      const html = renderToStaticMarkup(h(DemoStoreProvider, null, h(ProductScreen, { id: p.id })));
-      expect(html).toContain(p.name);
-      expect(html).not.toMatch(PRICE_TEXT);
-    }
   });
 
   it("keeps the stores tab for managing stores", () => {
@@ -57,7 +46,7 @@ describe("hidden prices (SHL-147)", () => {
   it("renders receipt review with editable quantity and unit and no price", () => {
     const html = renderToStaticMarkup(
       h(
-        DemoStoreProvider,
+        ToastProvider,
         null,
         h(ReceiptReview, {
           receipt: { id: "r1", status: "review", storeName: "חנות", purchasedOn: "2026-12-31", extraction: "plain-text", source: "text", sourceUrl: null },

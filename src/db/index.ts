@@ -11,7 +11,7 @@ const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
  * On Vercel the filesystem is read-only except /tmp, so a database file in the project cannot be
  * opened there. Without Turso, use a copy in /tmp of the bundled demo database (./demo.db, built
  * from the migrations during `pnpm build`, so Git builds include it) or, if that is missing, of
- * ./local.db. Demo mode only reads it (nobody can sign in without Google), and /tmp lives for the
+ * ./local.db. /tmp lives for the
  * life of the instance.
  */
 function localDatabaseUrl(): string {

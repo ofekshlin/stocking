@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
-import { RecipesScreen } from "@/components/screens/recipes-screen";
 import { LiveRecipesScreen } from "@/components/recipes/live-recipes-screen";
 import { getViewer } from "@/lib/viewer";
 import { COMMON_ALLERGENS, getFoodPreferences, listMealPlan, listRecipes, rankSuggestions, weekDays, weekStart } from "@/lib/recipes";
@@ -10,13 +9,6 @@ export const metadata: Metadata = { title: "מתכונים ותפריט" };
 
 export default async function RecipesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="מתכונים ותפריט שבועי" subtitle="הצעות חכמות ממה שיש בבית, עם עדיפות למוצרים שעומדים לפוג" hideTitleOnPhone searchPlaceholder="חיפוש מתכון, מצרך או הדבקת קישור מטיקטוק/אינסטגרם...">
-        <RecipesScreen />
-      </AppShell>
-    );
-  }
   const sp = await searchParams;
   const hid = viewer.household.id;
   const today = dayKey(new Date());

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { RecipeDetail } from "@/components/recipes/recipe-detail";
 import { getViewer } from "@/lib/viewer";
@@ -9,7 +9,6 @@ export const metadata: Metadata = { title: "מתכון" };
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") redirect("/recipes");
   const { id } = await params;
   let r!: Awaited<ReturnType<typeof getRecipe>>;
   let prefs!: Awaited<ReturnType<typeof getFoodPreferences>>;

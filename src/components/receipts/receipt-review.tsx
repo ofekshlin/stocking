@@ -13,7 +13,7 @@ import {
   updateReceiptItemAction,
   type ReceiptActionResult,
 } from "@/app/receipt-actions";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import { DateField } from "@/components/ui/date-field";
 
 export interface ReviewItem {
@@ -69,7 +69,7 @@ export function ReceiptReview({
   locations: { id: string; name: string }[];
   aiNotice: boolean;
 }) {
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [pending, start] = useTransition();
   const [confirmState, confirmAction, confirming] = useActionState<ReceiptActionResult | null, FormData>(confirmReceiptAction, null);
   const editable = receipt.status === "review" && !confirmState?.ok;

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -49,7 +48,6 @@ export default async function OnboardingPage() {
           <div className="card-title"><span>הצטרפות לבית קיים</span></div>
           <JoinByCodeForm />
         </div>
-        <Link href="/inventory" className="btn btn-secondary">המשך למצב הדגמה</Link>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ export function CreateHouseholdForm() {
     <form action={action} className="col" style={{ gap: 10 }}>
       <label className="field">
         שם הבית
-        <input name="name" className="input" placeholder="למשל: הבית של אופק" maxLength={60} required />
+        <input name="name" className="input" placeholder="למשל: הבית שלנו" maxLength={60} required />
       </label>
       {state.error ? <div className="fs12" style={{ color: "var(--danger)" }}>{state.error}</div> : null}
       <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "יוצרים..." : "יצירת בית"}</button>

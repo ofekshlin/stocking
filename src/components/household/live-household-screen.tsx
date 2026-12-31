@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Battery, Plus, Trash2, Wrench } from "lucide-react";
 import { useSearch } from "@/components/app-shell";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import * as A from "@/app/home-actions";
 import { CustomFieldsEditor } from "@/components/custom-fields-editor";
 import { DateField } from "@/components/ui/date-field";
@@ -33,7 +33,7 @@ export function LiveHouseholdScreen(props: {
     props.fields.filter((f) => f.entity === entity).map((f) => ({ id: f.id, name: f.name, fieldType: f.fieldType, value: props.customValues?.equipment?.[id]?.[f.id] ?? "" }));
   const [tab, setTab] = useState(0);
   const { query } = useSearch();
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [pending, start] = useTransition();
   const q = query.trim();
   const m = (text: string | null | undefined) => !q || (text ?? "").includes(q);

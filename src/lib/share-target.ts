@@ -98,3 +98,8 @@ export const SHARE_CONTINUE_PATH = "/receipts?shared=1";
 export function afterAuthPath(hasPendingShare: boolean, fallback: "/inventory" | "/onboarding"): string {
   return hasPendingShare ? "/receipts?shared=1" : fallback;
 }
+
+/** Destination immediately after sign-in. */
+export function postSignInPath(hasHousehold: boolean, hasPendingShare: boolean): string {
+  return hasHousehold ? afterAuthPath(hasPendingShare, "/inventory") : "/onboarding";
+}

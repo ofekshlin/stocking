@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { ProductForm, type ProductFormValues } from "@/components/catalog/product-form";
 import { DeleteProductButton } from "@/components/catalog/delete-product-button";
@@ -30,7 +30,6 @@ const s = (v: number | string | null | undefined) => (v === null || v === undefi
 export default async function EditProductPage({ params }: PageProps<"/products/[id]/edit">) {
   const { id } = await params;
   const viewer = await getViewer();
-  if (viewer.mode === "demo") redirect("/login");
   const details = await getProduct(viewer.household.id, id);
   if (!details) notFound();
   const p = details.product;

@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Check, Copy, Download, Monitor, Moon, Shield, Sun, Users } from "lucide-react";
-import { SAMPLE_HOUSEHOLD } from "@/lib/sample-data";
 import { PALETTES, type FontSize, type ThemeMode } from "@/lib/preferences";
 import { usePreferences } from "@/components/preferences-provider";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import { InstallSection } from "@/components/pwa/install-prompt";
 
 const noopSubscribe = () => () => {};
@@ -22,47 +21,50 @@ const FONT_OPTIONS: { id: FontSize; label: string }[] = [
   { id: "large", label: "גדול" },
 ];
 
-export function SettingsScreen() {
+export interface SettingsHousehold {
+  name: string;
+  joinCode: string;
+  members: { userId: string; name: string; role: "admin" | "member"; isYou: boolean }[];
+}
+
+export function SettingsScreen({ household, householdManagement }: { household: SettingsHousehold; householdManagement?: ReactNode }) {
   const { theme, palette, fontSize, setTheme, setPalette, setFontSize, resolvedTheme } = usePreferences();
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [expiryAlerts, setExpiryAlerts] = useState(true);
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const copyInvite = async () => {
-    const url = window.location.origin + "/join?code=" + SAMPLE_HOUSEHOLD.joinCode;
+    const url = window.location.origin + "/join?code=" + encodeURIComponent(household.joinCode);
     try {
       await navigator.clipboard.writeText(url);
       showToast("קישור ההזמנה הועתק");
     } catch {
-      showToast("קוד ההצטרפות: " + SAMPLE_HOUSEHOLD.joinCode);
+      showToast("קוד ההצטרפות: " + household.joinCode);
     }
   };
 
   const family = (
     <div className="card col" style={{ gap: 10 }}>
-      <div className="card-title"><span>הבית ובני הבית</span><span className="chip primary">המשפחות שלי ▾</span></div>
+      <div className="card-title"><span>הבית ובני הבית</span><Link href="/settings/household" className="chip primary">המשפחות שלי</Link></div>
+      {householdManagement}
       <div className="row-between" style={{ background: "var(--surface-subtle)", borderRadius: 12, padding: "10px 12px", gap: 8 }}>
-        <div>
-          <div className="fw7 fs14">{SAMPLE_HOUSEHOLD.name}</div>
-          <div className="fs11 muted">קוד הצטרפות: <strong>{SAMPLE_HOUSEHOLD.joinCode}</strong> · סנכרון בזמן אמת פעיל</div>
+        <div style={{ minWidth: 0 }}>
+          <div className="fw7 fs14" style={{ overflowWrap: "anywhere" }}>{household.name}</div>
+          <div className="fs11 muted">קוד הצטרפות: <strong dir="ltr">{household.joinCode}</strong> · סנכרון בזמן אמת פעיל</div>
         </div>
         <button type="button" className="btn btn-soft btn-sm" onClick={copyInvite}><Copy size={13} strokeWidth={1.85} aria-hidden /> העתק קישור</button>
       </div>
-      <div className="list-row" style={{ padding: "9px 11px" }}>
-        <div className="avatar" style={{ width: 32, height: 32, fontSize: 12 }}>א</div>
-        <div style={{ flex: 1 }}><div className="fs13 fw6">אופק שלינגר (אתה)</div><div className="fs11 muted">מחובר עם Google</div></div>
-        <span className="chip primary">מנהל בית</span>
-      </div>
-      <div className="list-row" style={{ padding: "9px 11px" }}>
-        <div className="avatar partner" style={{ width: 32, height: 32, fontSize: 12 }}>ב</div>
-        <div style={{ flex: 1 }}><div className="fs13 fw6">בת הזוג</div><div className="fs11 muted">הצטרפה בקישור · פעילה עכשיו</div></div>
-        <span className="chip neutral">מנהלת בית</span>
-      </div>
+      {household.members.map((m) => (
+        <div className="list-row" key={m.userId} style={{ padding: "9px 11px" }}>
+          <div className={"avatar" + (m.isYou ? "" : " partner")} style={{ width: 32, height: 32, fontSize: 12 }}>{m.name.trim().charAt(0)}</div>
+          <div style={{ flex: 1, minWidth: 0 }}><div className="fs13 fw6" style={{ overflowWrap: "anywhere" }}>{m.name}{m.isYou ? " (אתם)" : ""}</div></div>
+          <span className={"chip " + (m.role === "admin" ? "primary" : "neutral")}>{m.role === "admin" ? "מנהל בית" : "חבר בית"}</span>
+        </div>
+      ))}
       <div className="row-center" style={{ gap: 8, flexWrap: "wrap" }}>
-        <Link href="/onboarding" className="btn btn-primary btn-sm"><Users size={14} strokeWidth={1.85} aria-hidden /> הזמן בן בית</Link>
+        <Link href="/settings/household" className="btn btn-primary btn-sm"><Users size={14} strokeWidth={1.85} aria-hidden /> הזמן בן בית</Link>
         <Link href="/onboarding" className="btn btn-secondary btn-sm">עבור לבית אחר</Link>
       </div>
-      <div className="fs11 muted">מוצג מצב הדגמה עם נתוני דוגמה. <Link href="/login" style={{ color: "var(--primary-ink)", fontWeight: 600 }}>התחברות עם Google</Link></div>
     </div>
   );
 

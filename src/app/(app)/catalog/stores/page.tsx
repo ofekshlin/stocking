@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { CatalogNav } from "@/components/catalog/catalog-nav";
 import { ManageForm, OpButton } from "@/components/catalog/manage-forms";
@@ -8,21 +7,8 @@ import { listProducts, listStores } from "@/lib/catalog";
 
 export const metadata: Metadata = { title: "חנויות" };
 
-function DemoCatalogNotice() {
-  return (
-    <div className="card col" style={{ gap: 10, alignItems: "flex-start" }}>
-      <div className="fw7">הקטלוג נשמר במסד הנתונים של הבית</div>
-      <div className="fs13 sec">במצב הדגמה מוצגים נתוני דוגמה בלבד. כדי לנהל מיקומים, מוצרים, יחידות וחנויות צריך להתחבר ולבחור בית.</div>
-      <Link href="/login" className="btn btn-primary btn-sm">להתחברות</Link>
-    </div>
-  );
-}
-
 export default async function StoresPage() {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return <AppShell title="חנויות" showSearch={false}><DemoCatalogNotice /></AppShell>;
-  }
   const hid = viewer.household.id;
   const [stores, prods] = await Promise.all([listStores(hid), listProducts(hid)]);
   return (

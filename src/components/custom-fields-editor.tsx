@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import { setCustomValueAction } from "@/app/home-actions";
-import { useDemoStore } from "@/components/demo-store";
+import { useToast } from "@/components/toast-store";
 import { DateField } from "@/components/ui/date-field";
 
 export interface CustomFieldValue {
@@ -25,7 +25,7 @@ export function CustomFieldsEditor({
   title?: string;
   compact?: boolean;
 }) {
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const [pending, start] = useTransition();
   if (!fields.length) return null;
 

@@ -10,18 +10,6 @@ const PERIODS = Object.keys(PERIOD_LABELS) as ReportPeriod[];
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="דוחות" subtitle="בזבוז ודפוסי צריכה" showSearch={false}>
-        <div className="card col" style={{ gap: 8, background: "var(--primary-soft)" }}>
-          <div className="fs13 fw7" style={{ color: "var(--primary-ink)" }}>ניצול המלאי החודש</div>
-          <div className="fs12 sec">94% מהמוצרים נוצלו לפני תפוגה · רק פריט 1 נזרק</div>
-          <div className="prog-track"><div className="prog-fill" style={{ width: "94%" }} /></div>
-        </div>
-        <div className="fs12 muted">דוחות מלאים זמינים אחרי התחברות.</div>
-      </AppShell>
-    );
-  }
   const sp = await searchParams;
   const period: ReportPeriod = PERIODS.includes(sp.period as ReportPeriod) ? (sp.period as ReportPeriod) : "month";
   const hid = viewer.household.id;

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
-import { HouseholdScreen } from "@/components/screens/household-screen";
 import { LiveHouseholdScreen } from "@/components/household/live-household-screen";
 import { getViewer } from "@/lib/viewer";
 import { listLocations } from "@/lib/catalog";
@@ -10,13 +9,6 @@ export const metadata: Metadata = { title: "ציוד" };
 
 export default async function HouseholdPage() {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="ציוד" subtitle="ציוד ומכשירים וסוללות" searchPlaceholder="חיפוש מכשיר או סוללה...">
-        <HouseholdScreen />
-      </AppShell>
-    );
-  }
   const hid = viewer.household.id;
   const [locs, equipment, batteries, lists, fields] = await Promise.all([
     listLocations(hid),

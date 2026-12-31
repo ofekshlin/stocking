@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { House } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { googleConfigured, devLoginEnabled } from "@/lib/auth";
@@ -29,7 +28,7 @@ export default function LoginPage() {
         <GoogleSignInButton disabled={!googleConfigured} />
         {!googleConfigured ? (
           <div className="alert-banner" style={{ alignItems: "flex-start" }}>
-            <div className="fs12">ההתחברות עם Google עדיין לא זמינה. בינתיים אפשר להתרשם מהאפליקציה במצב הדגמה.</div>
+            <div className="fs12">ההתחברות עם Google אינה זמינה כרגע. נסו שוב מאוחר יותר.</div>
           </div>
         ) : null}
         {devLoginEnabled ? (
@@ -47,7 +46,6 @@ export default function LoginPage() {
             </div>
           </div>
         ) : null}
-        <Link href="/inventory" className="btn btn-soft">כניסה למצב הדגמה</Link>
       </div>
     </div>
   );

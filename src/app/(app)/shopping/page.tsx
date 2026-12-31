@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
-import { ShoppingScreen } from "@/components/screens/shopping-screen";
 import { LiveShoppingScreen } from "@/components/shopping/live-shopping-screen";
 import { getViewer } from "@/lib/viewer";
 import { estimateCost, listItems, listLists } from "@/lib/shopping";
@@ -9,13 +8,6 @@ export const metadata: Metadata = { title: "רשימת קניות" };
 
 export default async function ShoppingPage({ searchParams }: PageProps<"/shopping">) {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="רשימת קניות משותפת" subtitle="מסודרת לפי מחלקות בסופר ומסונכרנת בזמן אמת" searchPlaceholder="הוסיפו פריט, הדביקו רשימה או הכתיבו בקול...">
-        <ShoppingScreen />
-      </AppShell>
-    );
-  }
   const sp = await searchParams;
   const hid = viewer.household.id;
   const lists = await listLists(hid);

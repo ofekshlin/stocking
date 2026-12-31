@@ -9,25 +9,8 @@ import { getInventory } from "@/lib/stock";
 
 export const metadata: Metadata = { title: "מיקומים ואזורי אחסון" };
 
-function DemoCatalogNotice() {
-  return (
-    <div className="card col" style={{ gap: 10, alignItems: "flex-start" }}>
-      <div className="fw7">הקטלוג נשמר במסד הנתונים של הבית</div>
-      <div className="fs13 sec">במצב הדגמה מוצגים נתוני דוגמה בלבד. כדי לנהל מיקומים, מוצרים, יחידות וחנויות צריך להתחבר ולבחור בית.</div>
-      <Link href="/login" className="btn btn-primary btn-sm">להתחברות</Link>
-    </div>
-  );
-}
-
 export default async function LocationsPage() {
   const viewer = await getViewer();
-  if (viewer.mode === "demo") {
-    return (
-      <AppShell title="מיקומים ואזורי אחסון" showSearch={false}>
-        <DemoCatalogNotice />
-      </AppShell>
-    );
-  }
   const hid = viewer.household.id;
   const [locations, inventory] = await Promise.all([listLocations(hid), getInventory(hid)]);
   return (

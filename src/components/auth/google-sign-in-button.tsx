@@ -16,7 +16,7 @@ export function GoogleSignInButton({ disabled }: { disabled?: boolean }) {
         onClick={async () => {
           setPending(true);
           setError(null);
-          const res = await authClient.signIn.social({ provider: "google", callbackURL: "/onboarding" });
+          const res = await authClient.signIn.social({ provider: "google", callbackURL: "/after-sign-in" });
           if (res?.error) {
             setError("ההתחברות נכשלה, נסו שוב");
             setPending(false);

@@ -19,8 +19,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { useViewer } from "@/components/viewer-context";
-import { useDemoStore } from "@/components/demo-store";
-import { SAMPLE_SHOPPING } from "@/lib/sample-data";
+import { useToast } from "@/components/toast-store";
 
 const NAV_ITEMS = [
   { id: "inventory", href: "/inventory", label: "מלאי", Icon: Package },
@@ -30,17 +29,14 @@ const NAV_ITEMS = [
   { id: "household", href: "/household", label: "ציוד", Icon: House },
 ] as const;
 
-const DEMO_SHOPPING_ITEMS = SAMPLE_SHOPPING.flatMap((d) => d.items);
-
 function badgeText(n: number): string {
   return n > 99 ? "99+" : String(n);
 }
 
-/** Real navigation badge counts. In demo mode the shopping count follows the sample list's check state. */
+/** Navigation badge counts for the signed-in household. */
 function useNavBadges(): Record<string, { count: number; label: string } | undefined> {
   const viewer = useViewer();
-  const { checked } = useDemoStore();
-  const shopping = viewer.demo ? DEMO_SHOPPING_ITEMS.filter((i) => !checked[i.id]).length : viewer.shoppingCount;
+  const shopping = viewer.shoppingCount;
   return {
     shopping: shopping > 0 ? { count: shopping, label: shopping + " פריטים לקנות" } : undefined,
   };
@@ -74,7 +70,7 @@ interface SpeechRecognitionLike {
 
 function SmartSearch({ placeholder }: { placeholder: string }) {
   const { query, setQuery } = useSearch();
-  const { showToast } = useDemoStore();
+  const { showToast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
   const [listening, setListening] = useState(false);
@@ -135,7 +131,6 @@ function SmartSearch({ placeholder }: { placeholder: string }) {
 function HouseSwitcher({ compact }: { compact?: boolean }) {
   const viewer = useViewer();
   const [open, setOpen] = useState(false);
-  const { showToast } = useDemoStore();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -157,16 +152,6 @@ function HouseSwitcher({ compact }: { compact?: boolean }) {
       <Link href="/settings" role="menuitem" onClick={() => setOpen(false)}>
         <Settings size={15} strokeWidth={1.85} /> הגדרות הבית
       </Link>
-      <button
-        type="button"
-        role="menuitem"
-        onClick={() => {
-          setOpen(false);
-          showToast("מצב הדגמה: הנתונים הם נתוני דוגמה");
-        }}
-      >
-        <Bell size={15} strokeWidth={1.85} /> {viewer.demo ? "מצב הדגמה" : "מחובר · הנתונים נשמרים בבית"}
-      </button>
     </div>
   ) : null;
 
@@ -188,7 +173,7 @@ function HouseSwitcher({ compact }: { compact?: boolean }) {
         <span>
           <span className="h-name" style={{ display: "block" }}>{viewer.householdName}</span>
           <span className="h-meta">
-            <span className="live-dot" /> {viewer.memberCount} {viewer.memberCount === 1 ? "חבר" : "חברים"}{viewer.demo ? " · מסונכרן" : ""}
+            <span className="live-dot" /> {viewer.memberCount} {viewer.memberCount === 1 ? "חבר" : "חברים"}
           </span>
         </span>
         <ChevronDown size={15} strokeWidth={1.85} aria-hidden />
@@ -306,10 +291,9 @@ export function AppShell({
               <div className="avatar" style={{ width: 30, height: 30, fontSize: 12 }}>{viewer.userName.trim().charAt(0) || "א"}</div>
               <div>
                 <div className="fs12 fw6">{viewer.userName}</div>
-                <div className="fs11 muted">{viewer.role === "admin" ? "מנהל בית" : "חבר בית"}{viewer.demo ? " · Google" : ""}</div>
+                <div className="fs11 muted">{viewer.role === "admin" ? "מנהל בית" : "חבר בית"}</div>
               </div>
             </div>
-            {viewer.demo ? <span className="sample-tag">נתוני דוגמה</span> : null}
           </div>
         </aside>
 
@@ -352,8 +336,6 @@ export function AppShell({
             <div className="row-center" style={{ gap: 6 }}>
               {!online ? (
                 <span className="offline-pill"><WifiOff size={12} strokeWidth={1.85} /> לא מקוון</span>
-              ) : viewer.demo ? (
-                <span className="sample-tag">דוגמה</span>
               ) : null}
               <Link href="/notifications" className="icon-btn" style={{ width: 34, height: 34 }} aria-label="התראות">
                 <Bell size={16} strokeWidth={1.85} aria-hidden />
@@ -379,8 +361,6 @@ export function AppShell({
             <div className="topbar-actions">
               {!online ? (
                 <span className="offline-pill"><WifiOff size={12} strokeWidth={1.85} /> לא מקוון · מוצג מהמטמון</span>
-              ) : viewer.demo ? (
-                <span className="sample-tag only-rail">נתוני דוגמה</span>
               ) : null}
               <QuickAddButton />
               <Link href="/notifications" className="icon-btn" aria-label="התראות">
@@ -447,8 +427,6 @@ function QuickAddButton() {
 }
 
 export function QuickAddSheet({ onClose }: { onClose: () => void }) {
-  const { showToast } = useDemoStore();
-  const viewer = useViewer();
   const router = useRouter();
   const [name, setName] = useState("");
   return (
@@ -461,24 +439,18 @@ export function QuickAddSheet({ onClose }: { onClose: () => void }) {
           <Link href="/scan" className="btn btn-secondary btn-sm" onClick={onClose}>חשבונית</Link>
           <Link href="/shopping" className="btn btn-secondary btn-sm" onClick={onClose}><ShoppingCart size={14} strokeWidth={1.85} /> פריט לקניות</Link>
         </div>
-        {viewer.demo ? null : (
-          <div className="row-center" style={{ flexWrap: "wrap", gap: 7 }}>
-            <Link href="/products/new" className="btn btn-soft btn-sm" onClick={onClose}><Plus size={14} strokeWidth={1.85} /> מוצר חדש</Link>
-            <Link href="/catalog/quick-add" className="btn btn-soft btn-sm" onClick={onClose}>מוצרי בסיס ותבלינים</Link>
-            <Link href="/stock/count" className="btn btn-soft btn-sm" onClick={onClose}>ספירת מלאי</Link>
-          </div>
-        )}
+        <div className="row-center" style={{ flexWrap: "wrap", gap: 7 }}>
+          <Link href="/products/new" className="btn btn-soft btn-sm" onClick={onClose}><Plus size={14} strokeWidth={1.85} /> מוצר חדש</Link>
+          <Link href="/catalog/quick-add" className="btn btn-soft btn-sm" onClick={onClose}>מוצרי בסיס ותבלינים</Link>
+          <Link href="/stock/count" className="btn btn-soft btn-sm" onClick={onClose}>ספירת מלאי</Link>
+        </div>
         <form
           className="col"
           style={{ gap: 10 }}
           onSubmit={(e) => {
             e.preventDefault();
             if (!name.trim()) return;
-            if (viewer.demo) {
-              showToast("במצב הדגמה אי אפשר לשמור מוצרים. התחברו כדי לנהל מלאי אמיתי.");
-            } else {
-              router.push("/products/new?name=" + encodeURIComponent(name.trim()));
-            }
+            router.push("/products/new?name=" + encodeURIComponent(name.trim()));
             onClose();
           }}
         >
