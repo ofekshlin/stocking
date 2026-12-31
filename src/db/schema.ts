@@ -480,6 +480,8 @@ export const receiptItems = sqliteTable(
     rawName: text("raw_name").notNull(),
     barcode: text("barcode"),
     quantity: real("quantity").default(1).notNull(),
+    /** Unit the quantity is in (SHL-146). Null for receipts created before units were stored. */
+    unitId: text("unit_id").references(() => units.id, { onDelete: "set null" }),
     price: real("price"),
     productId: text("product_id").references(() => products.id, { onDelete: "set null" }),
     /** food goes to stock; household (cleaning, disposables...) is kept for records only. */

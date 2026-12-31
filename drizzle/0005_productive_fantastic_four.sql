@@ -1,0 +1,1 @@
+ALTER TABLE `receipt_items` ADD `unit_id` text REFERENCES units(id) ON DELETE SET NULL;
