@@ -44,15 +44,33 @@ export interface FetchedReceipt {
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
+const UNREACHABLE = "לא הצלחנו להתחבר לאתר של הקבלה מהשרת. אפשר להוריד את הקבלה כ־PDF ולהעלות אותה, או להדביק את הטקסט.";
+
+/** Pairzon receipt pages are JavaScript apps on hosts that drop server connections.
+ * The same receipt is published as a PDF on pdf.pairzon.com, which is reachable. */
+export function pairzonPdfUrl(url: URL): URL | null {
+  const host = url.hostname.toLowerCase();
+  if (host === "pdf.pairzon.com") return null;
+  if (host !== "pairzon.com" && !host.endsWith(".pairzon.com")) return null;
+  if (!/\.html?$/i.test(url.pathname)) return null;
+  const id = url.searchParams.get("id") ?? "";
+  const prefix = url.searchParams.get("p") ?? "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+  if (!/^\d{1,8}$/.test(prefix)) return null;
+  return new URL("https://pdf.pairzon.com/pdf/" + id + "/" + prefix);
+}
+
 export async function fetchReceiptLink(raw: string): Promise<FetchedReceipt> {
   let url = await assertPublicUrl(raw);
+  const pairzonPdf = pairzonPdfUrl(url);
+  if (pairzonPdf) url = await assertPublicUrl(pairzonPdf.toString());
   for (let hop = 0; hop < 5; hop++) {
     const res = await fetch(url, {
       redirect: "manual",
       headers: { "User-Agent": "Mozilla/5.0 (compatible; Stocking/0.1; +https://github.com/ofekshlin/stocking)", Accept: "text/html,application/pdf,text/plain,*/*" },
       signal: AbortSignal.timeout(12000),
     }).catch(() => null);
-    if (!res) throw new ReceiptLinkError("לא הצלחנו לפתוח את הקישור");
+    if (!res) throw new ReceiptLinkError(UNREACHABLE);
     if (res.status >= 300 && res.status < 400) {
       const loc = res.headers.get("location");
       if (!loc) break;

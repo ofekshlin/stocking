@@ -270,7 +270,8 @@ export async function confirmReceipt(
       quantity: item.quantity,
       locationId: item.locationId ?? undefined,
       bestBefore: item.bestBefore ? parseDateInput(item.bestBefore) : undefined,
-      price: item.price ?? null,
+      // Receipt lines store the line total. Stock prices are per unit.
+      price: item.price != null && item.quantity > 0 ? item.price / item.quantity : (item.price ?? null),
       storeId,
       purchasedAt,
       userId,
