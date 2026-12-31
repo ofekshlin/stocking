@@ -5,7 +5,6 @@ import { useState, useTransition } from "react";
 import { ArrowLeftRight, Minus, PackageOpen, Pencil, Plus, ShoppingCart, Snowflake, Trash2, Undo2 } from "lucide-react";
 import { useToast } from "@/components/toast-store";
 import {
-  addPriceAction,
   consumeAction,
   freezeAction,
   moveBatchAction,
@@ -16,7 +15,7 @@ import {
 } from "@/app/stock-actions";
 import { addProductToShoppingAction } from "@/app/shopping-actions";
 import { expiryLabel, formatDateTime, formatShortDate, toDateInput } from "@/lib/dates";
-import { formatPrice, formatQty } from "@/lib/format";
+import { formatQty } from "@/lib/format";
 import type { LiveBatch, LiveItem, LiveMovement, LocationOption } from "@/lib/inventory-view";
 import { useStockAction } from "./use-stock-action";
 import { Sheet } from "./sheet";
@@ -54,13 +53,6 @@ export interface UnitOption {
 export interface StoreOption {
   id: string;
   name: string;
-}
-export interface PriceRow {
-  id: string;
-  price: number;
-  quantity: number;
-  purchasedAt: string;
-  storeName: string | null;
 }
 export interface SiblingVariant {
   id: string;
@@ -134,7 +126,6 @@ type Dialog =
   | { kind: "move"; batch: LiveBatch }
   | { kind: "freeze"; batch: LiveBatch; frozen: boolean }
   | { kind: "edit"; batch: LiveBatch }
-  | { kind: "price" }
   | null;
 
 export function LiveProductScreen(props: {
@@ -145,17 +136,14 @@ export function LiveProductScreen(props: {
   locations: LocationOption[];
   units: UnitOption[];
   stores: StoreOption[];
-  prices: PriceRow[];
-  priceSummary: { lastPrice: number | null; lastStoreName: string | null; averagePrice: number | null };
   siblings: SiblingVariant[];
 }) {
-  const { product, item, batches, movements, locations, units, stores, prices, priceSummary, siblings } = props;
+  const { product, item, batches, movements, locations, units, stores, siblings } = props;
   const { run, pending } = useStockAction();
   const { showToast } = useToast();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [shopPending, startShop] = useTransition();
   const close = () => setDialog(null);
-  const unitLabel = product.unitPlural ?? product.unitName ?? "";
 
   const nextDays = item.daysLeft;
   const opened = batches.filter((b) => b.openedAt).length;
@@ -198,9 +186,9 @@ export function LiveProductScreen(props: {
           </div>
         </div>
         <div style={{ background: "var(--surface-subtle)", borderRadius: 12, padding: "9px 11px" }}>
-          <div className="fs11 muted">חנות ומחיר אחרון</div>
+          <div className="fs11 muted">חנות ברירת מחדל</div>
           <div className="fw7" style={{ fontSize: 16, marginTop: 2 }}>
-            {priceSummary.lastPrice !== null ? formatPrice(priceSummary.lastPrice) + (priceSummary.lastStoreName ? " · " + priceSummary.lastStoreName : "") : product.defaultStoreName ?? "—"}
+            {product.defaultStoreName ?? "—"}
           </div>
         </div>
         <div style={{ background: "var(--surface-subtle)", borderRadius: 12, padding: "9px 11px" }}>
@@ -240,7 +228,7 @@ export function LiveProductScreen(props: {
               <div className="fs11 sec" style={{ marginTop: 2 }}>
                 {[
                   b.locationName ? (b.locationEmoji ?? "") + " " + b.locationName : "ללא מיקום",
-                  b.purchasedAt ? "נקנה ב־" + formatShortDate(new Date(b.purchasedAt)) + (b.storeName ? " (" + b.storeName + (b.price !== null ? " · " + formatPrice(b.price) : "") + ")" : "") : null,
+                  b.purchasedAt ? "נקנה ב־" + formatShortDate(new Date(b.purchasedAt)) + (b.storeName ? " (" + b.storeName + ")" : "") : null,
                   b.openedAt ? "נפתח ב־" + formatShortDate(new Date(b.openedAt)) : null,
                   b.bestBefore ? (b.expiryKind === "expires" ? "פג תוקף ב־" : "עדיף לפני ") + formatShortDate(new Date(b.bestBefore)) : null,
                   b.effectiveReason === "opened" && b.effectiveDate ? "תוקף אחרי פתיחה עד " + formatShortDate(new Date(b.effectiveDate)) : null,
@@ -277,24 +265,10 @@ export function LiveProductScreen(props: {
     <div className="col" style={{ gap: 12 }}>
       <div className="card col" style={{ gap: 9 }}>
         <div className="card-title">
-          <span>יומן תנועות ומחירים</span>
-          <span className="fs12" style={{ color: "var(--primary-ink)" }}>{priceSummary.averagePrice !== null ? "ממוצע " + formatPrice(priceSummary.averagePrice) : ""}</span>
+          <span>יומן תנועות</span>
         </div>
         {movements.length ? movements.slice(0, 8).map((m) => <MovementRow key={m.id} m={m} />) : <div className="fs12 muted">אין תנועות עדיין.</div>}
         {movements.length > 8 ? <Link href={"/stock/log?product=" + product.id} className="fs12" style={{ color: "var(--primary-ink)" }}>כל התנועות ←</Link> : null}
-      </div>
-
-      <div className="card col" style={{ gap: 9 }}>
-        <div className="card-title">
-          <span>מחירים לפי חנות</span>
-          <button type="button" className="chip primary" onClick={() => setDialog({ kind: "price" })}>+ מחיר</button>
-        </div>
-        {prices.length ? prices.slice(0, 5).map((p) => (
-          <div className="list-row" key={p.id} style={{ padding: "8px 11px" }}>
-            <div style={{ flex: 1 }}><div className="fs13 fw6">{p.storeName ?? "ללא חנות"}</div><div className="fs11 muted">{formatShortDate(new Date(p.purchasedAt))}{p.quantity !== 1 ? " · " + p.quantity + " " + unitLabel : ""}</div></div>
-            <span className="chip neutral">{formatPrice(p.price / (p.quantity || 1))} ליח׳</span>
-          </div>
-        )) : <div className="fs12 muted">עוד לא נרשמו מחירים.</div>}
       </div>
 
       {product.parentName ? (
@@ -357,7 +331,6 @@ export function LiveProductScreen(props: {
                   {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </label>
-              <label className="field">מחיר ליחידה (₪)<input name="price" type="number" inputMode="decimal" step="0.01" min="0" /></label>
             </div>
             <div className="fs11 muted">אם לא מזינים תאריך, הוא מחושב מימי ברירת המחדל של המוצר או הקטגוריה. יחידה אחרת מומרת לפי טבלת ההמרות.</div>
             <button type="submit" className="btn btn-primary" disabled={pending}>הוספה למלאי</button>
@@ -451,28 +424,6 @@ export function LiveProductScreen(props: {
               <DateField name="bestBefore" defaultValue={toDateInput(dialog.batch.bestBefore ? new Date(dialog.batch.bestBefore) : null)} />
             </label>
             <label className="field">כמות<input name="quantity" type="number" inputMode="decimal" step="any" min="0" defaultValue={dialog.batch.quantity} /></label>
-            <button type="submit" className="btn btn-primary" disabled={pending}>שמירה</button>
-          </form>
-        </Sheet>
-      ) : null}
-
-      {dialog?.kind === "price" ? (
-        <Sheet title="רישום מחיר" onClose={close}>
-          <form
-            className="col"
-            style={{ gap: 10 }}
-            action={(fd) => run(addPriceAction, { productId: product.id, price: String(fd.get("price") ?? ""), storeId: String(fd.get("storeId") ?? ""), quantity: String(fd.get("quantity") ?? "1") }, (r) => r.ok && close())}
-          >
-            <div className="form-grid">
-              <label className="field">מחיר (₪)<input name="price" type="number" step="0.01" min="0" required /></label>
-              <label className="field">עבור כמות<input name="quantity" type="number" step="any" min="0" defaultValue={1} /></label>
-            </div>
-            <label className="field">חנות
-              <select name="storeId" defaultValue="">
-                <option value="">ללא חנות</option>
-                {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </label>
             <button type="submit" className="btn btn-primary" disabled={pending}>שמירה</button>
           </form>
         </Sheet>

@@ -4,16 +4,16 @@ import { Plus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { CatalogNav } from "@/components/catalog/catalog-nav";
 import { getViewer } from "@/lib/viewer";
-import { getPriceSummaries, listProducts } from "@/lib/catalog";
+import { listProducts } from "@/lib/catalog";
 import { getInventory } from "@/lib/stock";
-import { formatPrice, formatQty } from "@/lib/format";
+import { formatQty } from "@/lib/format";
 
 export const metadata: Metadata = { title: "קטלוג מוצרים" };
 
 export default async function CatalogPage() {
   const viewer = await getViewer();
   const hid = viewer.household.id;
-  const [rows, inventory, prices] = await Promise.all([listProducts(hid), getInventory(hid), getPriceSummaries(hid)]);
+  const [rows, inventory] = await Promise.all([listProducts(hid), getInventory(hid)]);
   const qty = new Map(inventory.map((i) => [i.id, i]));
   return (
     <AppShell title="קטלוג מוצרים" subtitle={rows.length + " מוצרים בקטלוג של " + viewer.household.name} showSearch={false}
@@ -23,7 +23,6 @@ export default async function CatalogPage() {
         <div className="card col" style={{ gap: 6 }}>
           {rows.map(({ product: p, categoryName, locationName, unitName, unitPlural, parentName }) => {
             const item = qty.get(p.id);
-            const price = prices.get(p.id);
             return (
               <Link key={p.id} href={"/products/" + p.id} className="list-row" style={{ padding: "9px 11px" }}>
                 <div className="prod-thumb" style={{ width: 38, height: 38, fontSize: 20, overflow: "hidden" }} aria-hidden>
@@ -34,7 +33,7 @@ export default async function CatalogPage() {
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="fs13 fw6">{p.name}{parentName ? <span className="fs11 muted"> · אב: {parentName}</span> : null}</div>
-                  <div className="fs11 muted">{[categoryName, locationName, price?.lastPrice != null ? "מחיר אחרון " + formatPrice(price.lastPrice) : null].filter(Boolean).join(" · ") || "—"}</div>
+                  <div className="fs11 muted">{[categoryName, locationName].filter(Boolean).join(" · ") || "—"}</div>
                 </div>
                 <span className={"chip " + (item && item.quantity > 0 ? "ok" : "neutral")}>{formatQty(item?.quantity ?? 0, unitName, unitPlural)}</span>
                 <span className="chip neutral not-phone">עריכה</span>

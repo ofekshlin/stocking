@@ -49,7 +49,7 @@ MIT
 
 The inventory, product, catalog, stock count, movement log, scan and shopping screens read and write the active household's data. Signed-out visitors are redirected to `/login`.
 
-- **Catalog** (`/catalog`): products (with image upload, gallery, image URL or emoji), locations, categories, units and conversions, parent products, stores and prices, and quick add of basics and spices.
+- **Catalog** (`/catalog`): products (with image upload, gallery, image URL or emoji), locations, categories, units and conversions, parent products, stores, and quick add of basics and spices.
 - **Stock**: batches with expiry ("best before" or "expires"), opening with days-after-opening, moving between locations, stock count, freeze/thaw, and a movement log (`/stock/log`) with undo.
 - **Shopping** (`/shopping`): several shared lists, paste or dictate items, grouping by supermarket department, auto-fill from low stock and expiring products, shopping mode with partial collection, and finishing a purchase moves collected items into stock.
 - **Barcodes** (`/scan`): camera scanning (BarcodeDetector), scanning from a photo, or manual entry. Looks up the household's barcodes, then the shared barcode table, then Open Food Facts.
@@ -73,7 +73,7 @@ Run `pnpm db:migrate` after pulling schema changes.
 
 - **Notification center** (`/notifications`, SHL-134): expired and expiring batches, low stock, due chores, tasks and batteries. Quick actions: "זרקתי" (discards the batch and records it in the waste report), "עדיין טוב" (snoozes for 7 days), "הסתרה" (dismiss), add to the shopping list, mark chore/task/battery done. Hidden alerts can be shown and restored. Dismissal is per user.
 - **Web Push and reminders** (SHL-135): per-user preferences and device subscriptions. Needs `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`; without them push is disabled and the rest works. `GET /api/push/dispatch` sends the daily alert summary, the weekly shopping reminder and the monthly stock refresh; call it once a day from a scheduler with `Authorization: Bearer <CRON_SECRET>` (disabled while `CRON_SECRET` is unset). On iPhone/iPad, push works only when the app is installed on the Home Screen.
-- **Reports** (`/reports`, SHL-136, SHL-137): savings vs. waste, discarded items, family leaderboard, spending by month / store / category, current stock value and consumption patterns, for this month, 3 months, this year or all time.
+- **Reports** (`/reports`, SHL-136, SHL-137): stock usage vs. waste, discarded items, family leaderboard, purchase and stock counts, and consumption patterns, for this month, 3 months, this year or all time.
 - **Import from Notion** (`/data`, SHL-138): upload a Notion export (ZIP, CSV, Markdown or HTML). Each detected list can go to a shopping list, stock, equipment or a custom list, after a preview.
 - **Backup and export** (`/data`, SHL-139): full household backup as JSON, plus CSV exports of inventory, shopping lists and the movement log.
 

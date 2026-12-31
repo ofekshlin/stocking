@@ -6,7 +6,7 @@ const TABS = [
   { href: "/catalog/categories", label: "קטגוריות" },
   { href: "/catalog/units", label: "יחידות והמרות" },
   { href: "/catalog/parents", label: "מוצרי אב" },
-  { href: "/catalog/stores", label: "חנויות ומחירים" },
+  { href: "/catalog/stores", label: "חנויות" },
   { href: "/catalog/quick-add", label: "הוספה מהירה" },
 ];
 
