@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Check, Copy, Download, Monitor, Moon, Shield, Sun, Users } from "lucide-react";
 import { SAMPLE_HOUSEHOLD } from "@/lib/sample-data";
 import { PALETTES, type FontSize, type ThemeMode } from "@/lib/preferences";
@@ -22,7 +22,7 @@ const FONT_OPTIONS: { id: FontSize; label: string }[] = [
   { id: "large", label: "גדול" },
 ];
 
-export function SettingsScreen() {
+export function SettingsScreen({ householdManagement }: { householdManagement?: ReactNode } = {}) {
   const { theme, palette, fontSize, setTheme, setPalette, setFontSize, resolvedTheme } = usePreferences();
   const { showToast } = useDemoStore();
   const [expiryAlerts, setExpiryAlerts] = useState(true);
@@ -41,6 +41,7 @@ export function SettingsScreen() {
   const family = (
     <div className="card col" style={{ gap: 10 }}>
       <div className="card-title"><span>הבית ובני הבית</span><span className="chip primary">המשפחות שלי ▾</span></div>
+      {householdManagement}
       <div className="row-between" style={{ background: "var(--surface-subtle)", borderRadius: 12, padding: "10px 12px", gap: 8 }}>
         <div>
           <div className="fw7 fs14">{SAMPLE_HOUSEHOLD.name}</div>
