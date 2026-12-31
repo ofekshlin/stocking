@@ -2,6 +2,7 @@ import { and, asc, count, eq, ne } from "drizzle-orm";
 import { getDb } from "@/db";
 import { householdInvitations, householdMembers, households, user, userPreferences } from "@/db/schema";
 import { INVITE_TTL_MS, generateInviteToken, generateJoinCode, normalizeJoinCode } from "./household-codes";
+import { validateHouseholdName } from "./household-name";
 
 export type HouseholdRole = "admin" | "member";
 
@@ -61,6 +62,21 @@ export async function createHousehold(userId: string, name: string) {
   await db.insert(householdMembers).values({ householdId: household.id, userId, role: "admin" });
   await setActiveIfNone(userId, household.id);
   return household;
+}
+
+/** Renames a household. Only an admin of that household can do this. */
+export async function renameHousehold(householdId: string, userId: string, name: string) {
+  await requireAdmin(householdId, userId);
+  const validated = validateHouseholdName(name);
+  if (validated.error !== undefined) throw new HouseholdError(validated.error, "invalid");
+  const db = getDb();
+  const [updated] = await db
+    .update(households)
+    .set({ name: validated.name, updatedAt: new Date() })
+    .where(eq(households.id, householdId))
+    .returning();
+  if (!updated) throw new HouseholdError("Household not found", "not_found");
+  return updated;
 }
 
 async function addMember(householdId: string, userId: string, role: HouseholdRole) {

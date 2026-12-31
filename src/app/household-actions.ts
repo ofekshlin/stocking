@@ -6,13 +6,16 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { hasPendingShare } from "@/lib/pending-share";
 import { afterAuthPath } from "@/lib/share-target";
+import { validateHouseholdName } from "@/lib/household-name";
 import {
   HouseholdError,
   acceptInvitation,
   createHousehold,
   createInvitation,
+  getMembership,
   joinByCode,
   removeMember,
+  renameHousehold,
   rotateJoinCode,
   setMemberRole,
   setNickname,
@@ -102,7 +105,7 @@ export async function switchHouseholdAction(formData: FormData) {
   const userId = await requireUserId();
   await switchHousehold(userId, String(formData.get("householdId") ?? ""));
   revalidatePath("/", "layout");
-  if (await hasPendingShare()) redirect("/receipts?shared=1");
+  redirect(afterAuthPath(await hasPendingShare(), "/inventory"));
 }
 
 export async function setRoleAction(formData: FormData) {
@@ -119,6 +122,25 @@ export async function removeMemberAction(formData: FormData) {
   await removeMember(householdId, userId, target);
   revalidatePath("/", "layout");
   if (target === userId) redirect("/onboarding");
+}
+
+export async function renameHouseholdAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const userId = await requireUserId();
+  const householdId = String(formData.get("householdId") ?? "");
+  try {
+    const membership = await getMembership(householdId, userId);
+    if (!membership || membership.role !== "admin") {
+      return { error: "רק מנהל הבית יכול לשנות את שם הבית" };
+    }
+    const validated = validateHouseholdName(formData.get("name"));
+    if (validated.error !== undefined) return { error: validated.error };
+    await renameHousehold(householdId, userId, validated.name);
+  } catch (err) {
+    return { error: toMessage(err) };
+  }
+  revalidatePath("/", "layout");
+  revalidatePath("/settings/household");
+  return { success: "שם הבית נשמר" };
 }
 
 export async function setNicknameAction(formData: FormData) {

@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { getActiveHousehold, listMembers, listUserHouseholds } from "@/lib/households";
 import { removeMemberAction, rotateJoinCodeAction, setNicknameAction, setRoleAction, switchHouseholdAction } from "@/app/household-actions";
 import { InviteForm } from "@/components/household/invite-form";
+import { RenameHouseholdForm } from "@/components/household/rename-household-form";
 import { DeleteAccountButton, SignOutButton } from "@/components/auth/account-buttons";
 
 export const metadata: Metadata = { title: "ניהול הבית" };
@@ -25,7 +26,8 @@ export default async function HouseholdSettingsPage() {
       <div className="wide-split">
         <div className="col" style={{ gap: 12 }}>
           <div className="card col" style={{ gap: 10 }}>
-            <div className="card-title"><span>{active.name}</span><span className="chip primary">{isAdmin ? "מנהל בית" : "חבר בית"}</span></div>
+            <div className="card-title" style={{ flexWrap: "wrap", gap: 8 }}><span style={{ overflowWrap: "anywhere", minWidth: 0 }}>{active.name}</span><span className="chip primary">{isAdmin ? "מנהל בית" : "חבר בית"}</span></div>
+            {isAdmin ? <RenameHouseholdForm key={active.id} householdId={active.id} name={active.name} /> : null}
             <div className="row-between" style={{ background: "var(--surface-subtle)", borderRadius: 12, padding: "10px 12px" }}>
               <div className="fs13">קוד הצטרפות: <strong dir="ltr">{active.joinCode}</strong></div>
               {isAdmin ? (
