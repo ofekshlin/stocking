@@ -27,7 +27,7 @@ const NAV_ITEMS = [
   { id: "shopping", href: "/shopping", label: "קניות", Icon: ShoppingCart },
   { id: "scan", href: "/scan", label: "סריקה", Icon: ScanLine },
   { id: "recipes", href: "/recipes", label: "מתכונים", Icon: ChefHat },
-  { id: "household", href: "/household", label: "משק בית", Icon: House },
+  { id: "household", href: "/household", label: "ציוד", Icon: House },
 ] as const;
 
 const DEMO_SHOPPING_ITEMS = SAMPLE_SHOPPING.flatMap((d) => d.items);
@@ -43,7 +43,6 @@ function useNavBadges(): Record<string, { count: number; label: string } | undef
   const shopping = viewer.demo ? DEMO_SHOPPING_ITEMS.filter((i) => !checked[i.id]).length : viewer.shoppingCount;
   return {
     shopping: shopping > 0 ? { count: shopping, label: shopping + " פריטים לקנות" } : undefined,
-    household: viewer.householdCount > 0 ? { count: viewer.householdCount, label: viewer.householdCount + " משימות ומטלות פתוחות" } : undefined,
   };
 }
 

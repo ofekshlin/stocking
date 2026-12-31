@@ -149,7 +149,7 @@ function PushPrefsForm({ settings }: { settings: NotificationSettings }) {
       <div className="fs12 fw7">מה להציג ועל מה להתריע</div>
       {box("expiryAlerts", "תפוגה: פג תוקף ועומד לפוג", settings.expiryAlerts)}
       {box("lowStockAlerts", "מלאי נמוך מכמות המינימום", settings.lowStockAlerts)}
-      {box("householdAlerts", "מטלות, משימות וסוללות", settings.householdAlerts)}
+      {box("householdAlerts", "סוללות", settings.householdAlerts)}
       <div className="row-center" style={{ gap: 8, flexWrap: "wrap" }}>
         {box("weeklyShopping", "תזכורת שבועית לתכנון קניות, ביום", settings.weeklyShopping)}
         <select className="input" name="weeklyShoppingDay" defaultValue={settings.weeklyShoppingDay} aria-label="יום התזכורת השבועית" style={{ width: 110 }}>
@@ -207,7 +207,7 @@ export function NotificationCenter({
       <div className="wide-split">
         <div className="col" style={{ gap: 10 }}>
           <div className="pills-row" role="tablist">
-            {([["all", "הכל"], ["expiry", "תפוגה"], ["low", "מלאי נמוך"], ["home", "משק הבית"]] as const).map(([k, label]) => (
+            {([["all", "הכל"], ["expiry", "תפוגה"], ["low", "מלאי נמוך"], ["home", "סוללות"]] as const).map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={filter === k} className={"pill" + (filter === k ? " active" : "")} onClick={() => setFilter(k)}>{label}</button>
             ))}
           </div>

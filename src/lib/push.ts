@@ -118,7 +118,7 @@ export async function dispatchReminders(now: Date = new Date()) {
           low ? low + " במלאי נמוך" : null,
         ].filter(Boolean);
         const rest = alerts.length - expired - expiring - low;
-        if (rest) parts.push(rest + " מטלות, משימות או סוללות");
+        if (rest) parts.push(rest + " סוללות");
         messages.push({ kind: "daily", payload: { title: "Stocking · " + alerts.length + " התראות בבית", body: parts.join(" · "), url: "/notifications", tag: "daily" } });
       }
     }

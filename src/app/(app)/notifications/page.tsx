@@ -12,7 +12,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const viewer = await getViewer();
   if (viewer.mode === "demo") {
     return (
-      <AppShell title="מרכז התראות" subtitle="תפוגה, מלאי נמוך, מטלות וסוללות" showSearch={false}>
+      <AppShell title="מרכז התראות" subtitle="תפוגה, מלאי נמוך וסוללות" showSearch={false}>
         <div className="card col" style={{ gap: 9 }}>
           {DEMO_ALERTS.map((a) => (
             <div className="list-row" key={a.title}>
