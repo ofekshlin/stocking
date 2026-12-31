@@ -6,6 +6,8 @@
 // without one, image receipts open an empty review screen for manual entry.
 import { extractText, getDocumentProxy } from "unpdf";
 import { htmlToText, parseReceiptText, type ParsedReceipt } from "./receipt-parser";
+import { extractPairzonPdfRuns, isPairzonPdf } from "./pairzon-pdf";
+import { parsePairzonRuns } from "./pairzon-receipt";
 
 export interface ReceiptExtractionInput {
   kind: "pdf" | "image" | "html" | "text";
@@ -58,6 +60,14 @@ export async function extractReceipt(input: ReceiptExtractionInput): Promise<Ext
   }
   if (input.kind === "html") {
     return { parsed: parseReceiptText(htmlToText(input.text ?? "")), method: "html", needsAiProvider: false, note: null };
+  }
+  if (input.kind === "pdf" && input.bytes && isPairzonPdf(input.bytes)) {
+    try {
+      const parsed = parsePairzonRuns(extractPairzonPdfRuns(input.bytes));
+      if (parsed.items.length) return { parsed, method: "pdf-text", needsAiProvider: false, note: null };
+    } catch {
+      // Fall through to the generic PDF reader.
+    }
   }
   if (input.kind === "pdf" && input.bytes) {
     let text = "";
