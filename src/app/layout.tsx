@@ -4,6 +4,7 @@ import "./globals.css";
 import { PreferencesProvider } from "@/components/preferences-provider";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { PREFERENCES_BOOT_SCRIPT } from "@/lib/preferences";
+import { INSTALL_CAPTURE_SCRIPT } from "@/components/pwa/install-prompt";
 
 const heebo = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-heebo", display: "swap" });
 const rubik = Rubik({ subsets: ["hebrew", "latin"], variable: "--font-rubik", display: "swap" });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="he" dir="rtl" className={heebo.variable + " " + rubik.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
       </head>
       <body>
         <PreferencesProvider>{children}</PreferencesProvider>

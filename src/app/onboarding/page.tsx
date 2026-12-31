@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { listUserHouseholds } from "@/lib/households";
 import { switchHouseholdAction } from "@/app/household-actions";
 import { CreateHouseholdForm, JoinByCodeForm } from "@/components/household/household-forms";
+import { hasPendingShare } from "@/lib/pending-share";
 
 export const metadata: Metadata = { title: "הבית שלכם" };
 
@@ -13,6 +14,8 @@ export default async function OnboardingPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
   const list = await listUserHouseholds(session.user.id);
+  // A receipt link shared to the app survives sign-in: once the user has a household, continue to the receipts page.
+  if (list.length && (await hasPendingShare())) redirect("/receipts?shared=1");
 
   return (
     <div className="auth-page">
